@@ -1,0 +1,1 @@
+{"dependencies":{"tiktok-live-connector":"^2.0.0","ws":"^8.18.0"},"description":"Ponte TikTok Live -> Snake Live (WebSocket local na porta 8080)","engines":{"node":">=18"},"main":"server.js","name":"snake-live-tiktok-bridge","scripts":{"simulate":"SNAKE_SIMULATE=1 node server.js","start":"node --env-file-if-exists=.env server.js"},"type":"module","version":"1.0.0"}
