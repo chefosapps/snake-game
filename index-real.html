@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Snake Live REAL — SGT FALCONE</title>
+<title>Snake Live</title>
 <meta name="description" content="Snake Live: jogo interativo de TikTok Live. A cobra joga sozinha, nunca morre e conversa com os espectadores. Presentes viram poderes.">
 <meta name="theme-color" content="#0F0F1A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐍</text></svg>">
@@ -62,13 +62,20 @@
   #speechBubble.below.show{transform:translate(-50%,18%) scale(1)}
   #speechBubble.below::after{bottom:auto;top:-9px;border-top-color:transparent;border-bottom-color:#fff}
   .hint{flex:0 0 auto;text-align:center;font-size:11.5px;opacity:.75;padding:0 14px 10px}
+  button.full{background:linear-gradient(135deg,#FACC15,#FE2C55);color:#14142a;font-size:15px;padding:10px 20px;box-shadow:0 0 18px rgba(250,204,21,.5)}
+  #btnExitFull{display:none;position:absolute;top:10px;right:10px;z-index:9;width:40px;height:40px;border-radius:50%;background:rgba(15,15,26,.55);border:1px solid var(--border);font-size:17px;padding:0}
+  body.fs #stage{height:100dvh;width:100vw;max-width:none;aspect-ratio:auto}
+  body.fs header,body.fs #hud,body.fs #energyWrap,body.fs #controls,body.fs #testPanel,body.fs .hint{display:none!important}
+  body.fs #boardWrap{margin:0}
+  body.fs #gl{border-radius:0;border:none}
+  body.fs #bottom{position:absolute;left:0;right:0;bottom:0;z-index:7;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(7,7,15,.72));padding-top:26px}
+  body.fs #ranking,body.fs #feedBox{background:rgba(15,15,26,.55);backdrop-filter:blur(3px)}
+  body.fs #btnExitFull{display:block}
 </style>
 </head>
 <body>
 <div id="stage">
   <header>
-    <h1>🐍 SNAKE LIVE REAL <span class="live-badge">● LIVE</span></h1>
-    <div class="sub">SGT FALCONE • Ela nunca morre</div>
     <div id="immortalBadge">MODO IMORTAL 🛡️ • viva há <b id="aliveTime">00:00</b> • fugas <b id="escapes">0</b></div>
     <div id="tiktokStatus">🎵 TikTok: demo</div>
   </header>
@@ -85,13 +92,14 @@
   <div id="boardWrap">
     <div id="gl"></div><div id="webglFallback">😢 Seu navegador/PC não conseguiu iniciar o WebGL 3D.<br>Use a versão 2D (index.html) ou tente outro navegador com aceleração de hardware ligada.</div>
     <div id="banner"></div>
-    <div id="speechBubble"></div>
+    <div id="speechBubble"></div><button id="btnExitFull" title="Sair da tela cheia">✕</button>
   </div>
   <div id="bottom">
     <div id="ranking"><h3>🏆 Top espectadores</h3><ol id="rankList"><li><span>Aguardando a galera…</span></li></ol></div>
     <div id="feedBox"><h3>💬 Acontecendo na live</h3><div id="feed"></div></div>
   </div>
   <div id="controls">
+    <button id="btnFull" class="full">⛶ TELA CHEIA</button>
     <button id="btnDemo" class="on">🎭 Demo: ON</button>
     <button id="btnSound" class="alt">🔇 Som: OFF</button>
     <button id="btnVoice" class="alt">🗣️ Voz da cobra: OFF</button>
@@ -111,12 +119,11 @@
     <button data-ev="follow">➕ Seguidor</button>
     <button data-ev="share">↗️ Compartilhar</button>
   </div>
-  <div class="hint">Ela joga sozinha e nunca morre 🛡️ &nbsp;|&nbsp; Conversa com ela no chat: <b>boa noite • fruta • turbo</b> &nbsp;|&nbsp; Presentes viram poderes ✨</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>
 <script>
 'use strict';
-/* SNAKE LIVE — TikTok Live interativo (Vortex Digital). MODO IMORTAL: a cobra nunca morre.
+/* SNAKE LIVE — TikTok Live interativo. MODO IMORTAL: a cobra nunca morre.
    Tudo passa por LiveEvents.emit(). Pra conectar de verdade,
    um servidor Node com TikTok-Live-Connector recebe os eventos
    da live e repassa pra cá via WebSocket. Veja o README. */
@@ -344,35 +351,62 @@ function burst(p,colorHex,n=16){ /* partículas 3D reaproveitadas */
 
 /* ===== COBRA REALISTA: textura de escamas procedural ===== */
 let scaleTex=null,bodyMat=null,bellyMat=null;
+let bumpTex=null,bellyTex=null;
+function scalePath(g,x,y,w,h){
+  g.beginPath();g.moveTo(x+w*.06,y+h*.10);
+  g.quadraticCurveTo(x+w*.5,y-h*.22,x+w*.94,y+h*.10);
+  g.quadraticCurveTo(x+w*1.02,y+h*.72,x+w*.5,y+h*1.12);
+  g.quadraticCurveTo(x-w*.02,y+h*.72,x+w*.06,y+h*.10);g.closePath();}
 function makeScaleTexture(){
   if(scaleTex)return scaleTex;
-  const c=document.createElement('canvas');c.width=c.height=256;
-  const g=c.getContext('2d');
-  g.fillStyle='#0d2b26';g.fillRect(0,0,256,256);
-  const rows=8,cols=8,w=256/cols,h=256/rows;
-  for(let r=0;r<rows+1;r++)for(let col=-1;col<cols+1;col++){
-    const x=col*w+(r%2?w/2:0),y=r*h;
-    const gr=g.createRadialGradient(x+w/2,y+h*.25,2,x+w/2,y+h*.7,w*.75);
-    const hue=150+((r*7+col*13)%40); /* verde-azulado iridescente */
-    gr.addColorStop(0,'hsl('+hue+',65%,46%)');
-    gr.addColorStop(.55,'hsl('+(hue+25)+',60%,30%)');
-    gr.addColorStop(1,'hsl(255,55%,16%)'); /* sombra roxa Vortex entre escamas */
-    g.fillStyle=gr;g.beginPath();
-    g.arc(x+w/2,y+h*.15,w*.58,0,Math.PI,false);
-    g.quadraticCurveTo(x+w/2,y+h*1.25,x+w*.02,y+h*.15);g.closePath();g.fill();
-    g.strokeStyle='rgba(5,10,18,.85)';g.lineWidth=2;g.stroke();
-    g.fillStyle='rgba(255,255,255,.20)';
-    g.beginPath();g.ellipse(x+w*.38,y+h*.38,w*.16,h*.13,-.5,0,7);g.fill();}
-  scaleTex=new THREE.CanvasTexture(c);
-  scaleTex.wrapS=scaleTex.wrapT=THREE.RepeatWrapping;scaleTex.repeat.set(3,2);
-  scaleTex.anisotropy=4;return scaleTex;}
+  const S=512,c=document.createElement('canvas');c.width=c.height=S;
+  const bc=document.createElement('canvas');bc.width=bc.height=S;
+  const g=c.getContext('2d'),b=bc.getContext('2d');
+  g.fillStyle='#06231f';g.fillRect(0,0,S,S);b.fillStyle='#303030';b.fillRect(0,0,S,S);
+  const rows=12,cols=7,w=S/cols,h=S/rows;
+  for(let r=-1;r<rows+1;r++)for(let col=-1;col<cols+1;col++){
+    const x=col*w+(Math.abs(r)%2?w/2:0),y=r*h;
+    const v=((r*37+col*17)%23+23)%23, hue=138+v*3.2; /* verde->teal->azul-violeta */
+    const gr=g.createLinearGradient(x,y,x+w*.25,y+h*1.15);
+    gr.addColorStop(0,'hsl('+(hue+38)+',72%,52%)');
+    gr.addColorStop(.32,'hsl('+hue+',68%,38%)');
+    gr.addColorStop(.72,'hsl('+(hue+18)+',62%,24%)');
+    gr.addColorStop(1,'hsl(258,58%,15%)');
+    scalePath(g,x,y,w,h);g.fillStyle=gr;g.fill();
+    g.strokeStyle='rgba(2,12,10,.92)';g.lineWidth=3;g.stroke();
+    /* quilha central + brilho de borda (rim) */
+    g.strokeStyle='rgba(220,255,240,.28)';g.lineWidth=2;g.beginPath();
+    g.moveTo(x+w*.5,y+h*.08);g.quadraticCurveTo(x+w*.54,y+h*.55,x+w*.5,y+h*1.02);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2.5;g.beginPath();
+    g.arc(x+w*.5,y+h*.34,w*.34,Math.PI*1.12,Math.PI*1.72);g.stroke();
+    g.fillStyle='rgba(255,255,255,.20)';g.beginPath();
+    g.ellipse(x+w*.36,y+h*.34,w*.15,h*.11,-.55,0,7);g.fill();
+    for(let i=0;i<7;i++){g.fillStyle='rgba(0,0,0,'+(0.05+((i+v)%4)*.035)+')';
+      g.beginPath();g.ellipse(x+w*(.18+((i*29+v)%64)/100),y+h*(.18+((i*41)%70)/100),2.2,1.4,i,0,7);g.fill();}
+    const bg=b.createRadialGradient(x+w/2,y+h*.42,2,x+w/2,y+h*.62,w*.72);
+    bg.addColorStop(0,'#ffffff');bg.addColorStop(.62,'#9a9a9a');bg.addColorStop(1,'#101010');
+    scalePath(b,x,y,w,h);b.fillStyle=bg;b.fill();b.strokeStyle='#000';b.lineWidth=4;b.stroke();}
+  scaleTex=new THREE.CanvasTexture(c);bumpTex=new THREE.CanvasTexture(bc);
+  [scaleTex,bumpTex].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,2.4);t.anisotropy=8;});
+  if('colorSpace' in scaleTex)scaleTex.colorSpace=THREE.SRGBColorSpace;
+  return scaleTex;}
+function makeBellyTexture(){
+  if(bellyTex)return bellyTex;
+  const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#cbb98d';g.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=26){const gr=g.createLinearGradient(0,y,0,y+26);
+    gr.addColorStop(0,'#efe0b8');gr.addColorStop(.75,'#d6c294');gr.addColorStop(1,'#8f7c52');
+    g.fillStyle=gr;g.fillRect(0,y,256,26);g.fillStyle='rgba(70,54,26,.75)';g.fillRect(0,y+23,256,3);}
+  bellyTex=new THREE.CanvasTexture(c);bellyTex.wrapS=bellyTex.wrapT=THREE.RepeatWrapping;
+  bellyTex.repeat.set(2,3);return bellyTex;}
 function realisticMaterials(){
   if(bodyMat)return;
   const tex=makeScaleTexture();
-  bodyMat=new THREE.MeshPhysicalMaterial({map:tex,bumpMap:tex,bumpScale:.6,
-    roughness:.38,metalness:.08,clearcoat:1,clearcoatRoughness:.22,
-    sheen:.6,sheenColor:new THREE.Color(0x7C3AED)});
-  bellyMat=new THREE.MeshPhysicalMaterial({color:0xd8c9a3,roughness:.55,clearcoat:.5,clearcoatRoughness:.4});}
+  bodyMat=new THREE.MeshPhysicalMaterial({map:tex,bumpMap:bumpTex,bumpScale:1.35,
+    roughness:.27,metalness:.06,clearcoat:1,clearcoatRoughness:.12,
+    sheen:.7,sheenColor:new THREE.Color(0x2dd4bf),iridescence:.55,iridescenceIOR:1.32});
+  bellyMat=new THREE.MeshPhysicalMaterial({map:makeBellyTexture(),color:0xf3e5bd,
+    roughness:.48,clearcoat:.65,clearcoatRoughness:.3});}
 /* ===== Bonecos dos espectadores (avatar + nome) ===== */
 const viewers=[];const VIEWER_COLORS=[0x3B5BDB,0x7C3AED,0xD946EF,0xFACC15,0x22C55E,0xFE2C55];
 function nameSprite(user,avatarUrl){
@@ -441,16 +475,16 @@ function init3D(){
   scene.fog=new THREE.Fog(0x0b0b1e,38,80);
   camera=new THREE.PerspectiveCamera(50,9/13,.1,200);
   camera.position.copy(camPos);
-  scene.add(new THREE.AmbientLight(0x8b9cf9,.75));
-  const sun=new THREE.DirectionalLight(0xffffff,2.1);
+  scene.add(new THREE.HemisphereLight(0xbfe3ff,0x1a1030,1.05));scene.add(new THREE.AmbientLight(0x8b9cf9,.35));
+  const sun=new THREE.DirectionalLight(0xfff2dd,2.7);
   sun.position.set(10,22,8);sun.castShadow=true;
-  sun.shadow.mapSize.set(512,512);
+  sun.shadow.mapSize.set(1024,1024);
   sun.shadow.camera.left=-16;sun.shadow.camera.right=16;
   sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;
   sun.shadow.camera.far=60;sun.shadow.bias=-.0004;
   scene.add(sun);
-  const pink=new THREE.PointLight(0xD946EF,55,45);pink.position.set(-12,7,-10);scene.add(pink);
-  const blue=new THREE.PointLight(0x3B5BDB,55,45);blue.position.set(12,7,12);scene.add(blue);
+  const pink=new THREE.PointLight(0xD946EF,85,48);pink.position.set(-12,7,-10);scene.add(pink);
+  const blue=new THREE.PointLight(0x2dd4bf,80,48);blue.position.set(12,7,12);scene.add(blue);const rim=new THREE.DirectionalLight(0x8be9ff,1.15);rim.position.set(-8,10,-16);scene.add(rim);const fill=new THREE.DirectionalLight(0xffd9a0,.55);fill.position.set(6,8,18);scene.add(fill);
   /* chão + grade neon */
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(COLS+3,ROWS+3),
     new THREE.MeshStandardMaterial({color:0x12122a,roughness:.55,metalness:.25}));
@@ -464,7 +498,7 @@ function init3D(){
     b.position.set(x,.11,z);scene.add(b);};
   mkBar(COLS+.4,.22,0,-ROWS/2-.1);mkBar(COLS+.4,.22,0,ROWS/2+.1);
   mkBar(.22,ROWS+.4,-COLS/2-.1,0);mkBar(.22,ROWS+.4,COLS/2+.1,0);
-  /* espiral neon no chão (arena própria Vortex) */
+  /* espiral neon no chão (arena própria) */
   for(let i=0;i<4;i++){
     const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2+i*2.6,.045,8,72),
       new THREE.MeshStandardMaterial({color:i%2?0xD946EF:0x3B5BDB,
@@ -478,7 +512,7 @@ function init3D(){
   scene.add(ambientPoints);
   /* pool de segmentos (máx. 240 = teto do jogo) */
   realisticMaterials();
-  const segGeo=new THREE.SphereGeometry(.52,20,14);
+  const segGeo=new THREE.SphereGeometry(.60,22,16);
   for(let i=0;i<240;i++){
     const m=new THREE.Mesh(segGeo,bodyMat); /* material único reaproveitado */
     m.castShadow=true;m.visible=false;scene.add(m);segPool.push(m);}
@@ -542,18 +576,18 @@ function render3D(alpha){
     const p=pts[i],k=i/Math.max(1,pts.length-1);
     const q=pts[Math.max(0,i-1)],dx=q.x-p.x,dz=q.z-p.z;
     const len=Math.hypot(dx,dz)||1,px=-dz/len,pz=dx/len;
-    const wave=Math.sin(t*6-i*.62)*.16*(0.3+k); /* ondulação de cobra de verdade */
+    const wave=Math.sin(t*5.2-i*.55)*.14*(0.25+k); /* ondulação de cobra de verdade */
     m.visible=true;
-    m.position.set(p.x+px*wave,.44,p.z+pz*wave);
+    m.position.set(p.x+px*wave,.50,p.z+pz*wave);
     m.rotation.y=Math.atan2(dx,dz);
-    const thick=(i<4?.82+i*.07:1.05)*Math.max(.16,1-Math.pow(k,1.6)*.88);
+    const thick=(i<4?.92+i*.08:1.22)*Math.max(.15,1-Math.pow(k,1.6)*.89);
     m.scale.set(thick,thick*.80,thick*1.45); /* corpo grosso, afina pra cauda */
     bodyMat.transparent=ghost;bodyMat.opacity=ghost?.55:1;}
   /* cabeça orientada pela direção */
   const hp=pts[0];
-  headGroup.position.set(hp.x,.55+Math.sin(t*7)*.04,hp.z);
+  headGroup.position.set(hp.x,.82+Math.sin(t*5.2)*.05,hp.z);headGroup.rotation.x=-.24;
   headGroup.rotation.y=Math.atan2(dir.x,dir.y);
-  headGroup.position.y=.50+Math.sin(t*6)*.05; /* cabeça erguida farejando */
+  headGroup.position.y=.82+Math.sin(t*5.2)*.05; /* cabeça erguida, alerta */
   const flick=(Math.sin(t*1.7)>.35)?1:.08; /* língua entra e sai */
   tongue.scale.z=flick;tongue.visible=flick>.2;
   shieldRing.visible=shield>0;
@@ -679,7 +713,7 @@ function snakeBrainReply(user,rawText){
     `Tô ótima, ${name}! Viva há um tempão e sem morrer nunca 🛡️`,
     `Melhor agora que você falou comigo, ${name} 💜`]);
   if(has('seu nome','quem e voce','quem e vc'))return pick([
-    `Eu sou a Snake, a cobra imortal do SGT FALCONE, ${name}! 🐍`,
+    `Eu sou a Snake, a cobra imortal da live, ${name}! 🐍`,
     `Me chama de Snake, ${name}. Eu nunca morro, acredita? 🛡️`]);
   if(has('quantos pontos','pontos','placar','score'))return pick([
     `Tô com ${score} pontos, ${name}! E subindo 🚀`,
@@ -812,6 +846,20 @@ $('btnVoice').onclick=e=>{voiceOn=!voiceOn;
   if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();
   if(voiceOn)snakeSay('Oi! Agora vocês podem ouvir minha voz 🐍💜',2);};
 $('btnTest').onclick=()=>$('testPanel').classList.toggle('open');
+/* ===== Tela cheia (live limpa: só cobra, ranking, feed e fala) ===== */
+async function enterFull(){
+  try{await document.documentElement.requestFullscreen({navigationUI:'hide'});}
+  catch(e){try{await document.documentElement.requestFullscreen();}catch(_){}}
+  try{await screen.orientation.lock('portrait');}catch(e){}
+  document.body.classList.add('fs');setTimeout(resize3D,80);setTimeout(resize3D,350);}
+function exitFull(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  document.body.classList.remove('fs');setTimeout(resize3D,80);}
+$('btnFull').onclick=enterFull;
+$('btnExitFull').onclick=e=>{e.stopPropagation();exitFull();};
+document.addEventListener('fullscreenchange',()=>{
+  document.body.classList.toggle('fs',!!document.fullscreenElement);
+  setTimeout(resize3D,80);setTimeout(resize3D,350);});
+glEl.addEventListener('dblclick',()=>{document.body.classList.contains('fs')?exitFull():enterFull();});
 document.querySelectorAll('#testPanel button').forEach(b=>b.onclick=()=>{
   const [kind,arg]=b.dataset.ev.split(':');const user='voce.teste';
   if(kind==='chat')LiveEvents.emit('chat',{user,text:arg});
