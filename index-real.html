@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Snake Live</title>
-<meta name="description" content="Snake Live: jogo interativo de TikTok Live. A cobra joga sozinha, nunca morre e conversa com os espectadores. Presentes viram poderes.">
+<meta name="description" content="Snake Live: jogo interativo de TikTok Live. Heróis curam a cobra, vilões tiram a vida dela. Se zerar, game over!">
 <meta name="theme-color" content="#0F0F1A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐍</text></svg>">
 <style>
@@ -88,6 +88,13 @@
   #battle .bt{display:flex;justify-content:space-between;font-weight:900;font-size:14px}
   #battle .hero{color:#4ADE80}#battle .vill{color:#FB7185}
   #battleBar{height:12px;border-radius:999px;overflow:hidden;background:#7f1d2d;margin-top:4px;display:flex}
+  #hpBar{height:16px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14);margin-top:5px;border:1px solid rgba(255,255,255,.35)}
+  #hpFill{height:100%;width:100%;background:linear-gradient(90deg,#22C55E,#A3E635);transition:width .5s,background .5s}
+  #hpLabel{font-size:12px;font-weight:900;margin-top:3px;text-shadow:0 1px 3px #000}
+  #gameOver{position:absolute;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle,rgba(60,0,10,.35),rgba(0,0,0,.88));opacity:0;pointer-events:none;transition:opacity .8s;text-align:center;padding:20px}
+  #gameOver.show{opacity:1}
+  #gameOver h2{font-size:clamp(30px,9vw,54px);color:#FB7185;text-shadow:0 4px 24px #000}
+  #gameOver p{font-weight:800;font-size:16px}
   #heroFill{height:100%;background:linear-gradient(90deg,#22C55E,#A3E635);width:50%;transition:width .6s}
   #giftLegend .cols{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   #giftLegend h4{font-size:11px;text-align:center;margin:1px 0 4px}
@@ -109,7 +116,7 @@
 <body>
 <div id="stage">
   <header>
-    <div id="immortalBadge">MODO IMORTAL 🛡️ • viva há <b id="aliveTime">00:00</b> • fugas <b id="escapes">0</b></div>
+    <div id="immortalBadge">⚔️ HERÓIS x VILÕES • rodada <b id="aliveTime">03:00</b> • placar <b id="escapes">0 x 0</b></div>
     <div id="tiktokStatus">🎵 TikTok: demo</div>
   </header>
   <div id="hud">
@@ -124,7 +131,7 @@
   </div>
   <div id="boardWrap">
     <div id="gl"></div><div id="webglFallback">😢 Seu navegador/PC não conseguiu iniciar o WebGL 3D.<br>Use a versão 2D (index.html) ou tente outro navegador com aceleração de hardware ligada.</div>
-    <div id="battle"><div class="bt"><span class="hero">😇 HERÓIS <b id="heroScore">0</b></span><span>⚔️</span><span class="vill"><b id="villScore">0</b> VILÕES 😈</span></div><div id="battleBar"><div id="heroFill"></div></div></div>
+    <div id="battle"><div class="bt"><span class="hero">😇 HERÓIS <b id="heroScore">0</b></span><span>⚔️</span><span class="vill"><b id="villScore">0</b> VILÕES 😈</span></div><div id="battleBar"><div id="heroFill"></div></div><div id="hpBar"><div id="hpFill"></div></div><div id="hpLabel">❤️ VIDA DA COBRA 100/100</div></div><div id="gameOver"><h2>💀 GAME OVER</h2><p>Os vilões venceram esta rodada!</p><p id="goScore"></p></div>
     <div id="banner"></div>
     <div id="musicBar"><button id="btnMusic" class="alt">▶️ Música</button><button id="btnNextTrack" class="alt" title="Próxima faixa">⏭️</button><span id="musicLabel">🎵 Playlist parada</span><input id="volMusic" type="range" min="0" max="100" value="55" title="Volume da música"></div>
     <div id="camLabel">🎥 Câmera: seguindo</div>
@@ -133,23 +140,23 @@
       <button id="btnLegendToggle" title="Mostrar ou esconder a legenda">–</button>
       <div class="cols">
         <div class="col"><h4>😇 HERÓIS ajudam</h4><div class="row">
-        <span class="chip hero">🎮 GG 1🪙 = <b>fruta dourada</b></span>
-        <span class="chip hero">🫰 Coração dedos 5🪙 = <b>escudo</b></span>
-        <span class="chip hero">🦖 Mini Dino 30🪙 = <b>cresce +3</b></span>
-        <span class="chip hero">🕊️ Garça 99🪙 = <b>chuva leve</b></span>
-        <span class="chip hero">🫶 Coração mãos 100🪙 = <b>turbo</b></span>
-        <span class="chip hero">🦢 Cisne 699🪙 = <b>limpa + chuva</b></span>
-        <span class="chip hero">🌌 Galáxia 1000🪙 = <b>festa</b></span>
+        <span class="chip hero">🎮 GG 1🪙 = <b>fruta dourada + cura 3</b></span>
+        <span class="chip hero">🫰 Coração dedos 5🪙 = <b>escudo + cura 5</b></span>
+        <span class="chip hero">🦖 Mini Dino 30🪙 = <b>cresce +3, cura 8</b></span>
+        <span class="chip hero">🕊️ Garça 99🪙 = <b>chuva leve + cura 12</b></span>
+        <span class="chip hero">🫶 Coração mãos 100🪙 = <b>turbo + cura 15</b></span>
+        <span class="chip hero">🦢 Cisne 699🪙 = <b>limpa + cura 30</b></span>
+        <span class="chip hero">🌌 Galáxia 1000🪙 = <b>festa + cura 50</b></span>
         <span class="chip hero">💗 Heart Me / Seguir = <b>festa + câmera em você</b></span>
         </div></div>
-        <div class="col"><h4>😈 VILÕES desafiam (nunca matam!)</h4><div class="row">
-        <span class="chip vill">🌹 Rosa 1🪙 = <b>espinhos, ela desacelera</b></span>
-        <span class="chip vill">🎵 TikTok 1🪙 = <b>ela para e dança</b></span>
-        <span class="chip vill">🍩 Rosquinha 30🪙 = <b>bomba de açúcar</b></span>
-        <span class="chip vill">🧢 Boné 99🪙 = <b>nuvem escura</b></span>
-        <span class="chip vill">🎉 Confete 100🪙 = <b>bagunça visual</b></span>
-        <span class="chip vill">💸 Pistola dinheiro 500🪙 = <b>chuva de bombas</b></span>
-        <span class="chip vill">🦁 Leão = <b>vilão máximo</b></span>
+        <div class="col"><h4>😈 VILÕES tiram a vida dela!</h4><div class="row">
+        <span class="chip vill">🌹 Rosa 1🪙 = <b>espinhos, −4 de vida</b></span>
+        <span class="chip vill">🎵 TikTok 1🪙 = <b>distração, −3 de vida</b></span>
+        <span class="chip vill">🍩 Rosquinha 30🪙 = <b>bomba, −12 de vida</b></span>
+        <span class="chip vill">🧢 Boné 99🪙 = <b>nuvem, −10 de vida</b></span>
+        <span class="chip vill">🎉 Confete 100🪙 = <b>bagunça, −8 de vida</b></span>
+        <span class="chip vill">💸 Pistola dinheiro 500🪙 = <b>bombas, −25 de vida</b></span>
+        <span class="chip vill">🦁 Leão = <b>vilão máximo, −60 de vida</b></span>
         <span class="chip">❤️ Likes = <b>energia → turbo</b></span>
         </div></div>
       </div>
@@ -189,7 +196,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>
 <script>
 'use strict';
-/* SNAKE LIVE — TikTok Live interativo. MODO IMORTAL: a cobra nunca morre.
+/* SNAKE LIVE — TikTok Live interativo. HERÓIS x VILÕES: vilão tira vida, herói cura; HP zero = game over e revive.
    Tudo passa por LiveEvents.emit(). Pra conectar de verdade,
    um servidor Node com TikTok-Live-Connector recebe os eventos
    da live e repassa pra cá via WebSocket. Veja o README. */
@@ -199,7 +206,7 @@ const COLS=18, ROWS=26;
 let snake,dir,nextDir,food,golden=null,score,record=+localStorage.getItem('snakeLiveRecord')||0;
 let shield=0,turboUntil=0,energy=0,totalLikes=0,growPending=0,goldenUntil=0,partyUntil=0;
 let aliveSince=Date.now(),escapes=0,ghostUntil=0;
-let heroScore=0,villScore=0,battleEnds=Date.now()+180000,slowUntil=0,danceUntil=0,darkUntil=0,focusUntil=0,focusSlot=null,spotLight=null,spotRing=null;
+let heroScore=0,villScore=0,battleEnds=Date.now()+180000,hp=100,MAX_HP=100,heroRounds=0,villRounds=0,deadUntil=0,roundOver=false,slowUntil=0,danceUntil=0,darkUntil=0,focusUntil=0,focusSlot=null,spotLight=null,spotRing=null;
 let demo=true,sound=false,waveUntil=0;
 const ranking=new Map();
 
@@ -207,7 +214,7 @@ function reset(){ /* só no carregamento — depois disso ela NUNCA morre nem re
   const N=IMM_CYCLE.length,i=IMM_INDEX.get('9,7'); /* fora do poço */
   snake=[0,1,2].map(k=>({...IMM_CYCLE[(i-k+N)%N]}));
   dir={x:snake[0].x-snake[1].x,y:snake[0].y-snake[1].y};nextDir=dir;
-  score=0;growPending=0;golden=null;shield=0;escapes=0;aliveSince=Date.now();
+  score=0;growPending=0;golden=null;shield=0;escapes=0;aliveSince=Date.now();hp=MAX_HP;deadUntil=0;roundOver=false;
   placeFood();updateHud();}
 function freeCell(){
   const taken=new Set(snake.map(c=>c.x+','+c.y));
@@ -224,10 +231,36 @@ function updateHud(){
   document.getElementById('lives').textContent='🛡️ '+shield;
   document.getElementById('energyFill').style.width=Math.min(100,energy)+'%';
   document.getElementById('likesCount').textContent=totalLikes+' likes';
-  const sec=Math.floor((Date.now()-aliveSince)/1000);
-  const hh=Math.floor(sec/3600),mm=String(Math.floor(sec%3600/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
-  document.getElementById('aliveTime').textContent=(hh?hh+':':'')+mm+':'+ss;
-  document.getElementById('escapes').textContent=escapes;}
+  const sec=Math.max(0,Math.ceil((battleEnds-Date.now())/1000));
+  document.getElementById('aliveTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  document.getElementById('escapes').textContent=heroRounds+' x '+villRounds;
+  const hf=document.getElementById('hpFill'),hl=document.getElementById('hpLabel');
+  if(hf){hf.style.width=Math.max(0,hp)+'%';hf.style.background=hp>55?'linear-gradient(90deg,#22C55E,#A3E635)':hp>25?'linear-gradient(90deg,#F59E0B,#FACC15)':'linear-gradient(90deg,#DC2626,#FB7185)';}
+  if(hl)hl.textContent=(hp>25?'❤️':'💔')+' VIDA DA COBRA '+Math.max(0,Math.round(hp))+'/'+MAX_HP+(shield?' • 🛡️ escudo x'+shield:'');}
+function healSnake(n){if(roundOver||hp<=0)return;hp=Math.min(MAX_HP,hp+n);updateHud();}
+function damageSnake(n,user,label){
+  if(roundOver||hp<=0)return 0;
+  if(shield>0){shield--;feed('🛡️ Escudo bloqueou o dano '+label+'!');banner('🛡️ Escudo bloqueou '+label+'!');updateHud();return 0;}
+  hp=Math.max(0,hp-n);flashUntil=Date.now()+450;flashColor='#FB7185';
+  feed('💔 −'+n+' de vida ('+label+') → '+Math.round(hp)+'/'+MAX_HP);
+  if(hp<=25&&hp>0)snakeSay('Ai… tô fraquinha, gente. Heróis, me ajudem, por favor! 💔',2);
+  updateHud();if(hp<=0)gameOver(user);return n;}
+function gameOver(user){
+  if(roundOver)return;roundOver=true;villRounds++;deadUntil=Date.now()+6000;
+  const go=document.getElementById('gameOver');if(go){go.classList.add('show');
+    document.getElementById('goScore').textContent='😇 Heróis '+heroRounds+' x '+villRounds+' Vilões 😈 • nova rodada já já…';}
+  banner('💀 OS VILÕES VENCERAM!');feed('💀 GAME OVER — a vida zerou. Vilões vencem a rodada!');
+  snakeSay('Ai… os vilões conseguiram. Eu caí, gente… mas eu volto na próxima rodada. 💀',2);
+  musicMood('tensao',6000);cameraEvent('close');updateHud();
+  setTimeout(()=>newRound(false),6000);}
+function newRound(heroWin){
+  roundOver=false;deadUntil=0;heroScore=0;villScore=0;battleEnds=Date.now()+180000;
+  const go=document.getElementById('gameOver');if(go)go.classList.remove('show');
+  reset();battleAdd(true,0);
+  banner(heroWin?'😇 HERÓIS VENCERAM! Nova rodada!':'🐍 Ela reviveu! Nova rodada, heróis x vilões!');
+  feed('🔄 Nova rodada: vida cheia, 3 minutos no relógio. Placar 😇 '+heroRounds+' x '+villRounds+' 😈');
+  snakeSay(heroWin?'Sobrevivi! Os heróis venceram, obrigada! Nova rodada, gente! 😇':'Voltei! Vida cheia. Heróis, dessa vez me protejam, tá? 🐍',2);
+  confettiBurst(50);audienceWave();updateHud();}
 
 /* IMMORTAL-AI-START
    MODO IMORTAL — garantia matemática, não sorte:
@@ -381,19 +414,20 @@ function stepMs(){const now=Date.now();if(now<danceUntil)return 650;const base=M
 function tick(t){requestAnimationFrame(tick);if(t-lastStep>stepMs()){prevSnake=snake.map(c=>({...c}));lastStep=t;move();}render3D(Math.min(1,(t-lastStep)/stepMs()));positionBubble();}
 let prevDirKey='';
 function move(){
+  if(roundOver||Date.now()<deadUntil)return;
   const requested=null; /* ninguém controla a direção */
   const state={snake,dir,food,golden,growPending,shield};
   const ev=immortalStep(state,requested);
   snake=state.snake;dir=state.dir;nextDir=dir;growPending=state.growPending;shield=state.shield;
   score=Math.max(0,score+ev.pointsDelta);
-  if(ev.ate){burst(snake[0],'#D946EF');dust(snake[0],14);beep(660,.08);placeFood();fruitsEaten++;
+  if(ev.ate){healSnake(1);burst(snake[0],'#D946EF');dust(snake[0],14);beep(660,.08);placeFood();fruitsEaten++;
     if(fruitsEaten%9===0)snakeSay(pick(['Nhac! Mais uma fruta 🍎','Delícia! Tô crescendo 🐍','Essa fruta tava perfeita ✨']),0);}
-  if(ev.ateGolden){golden=null;burst(snake[0],'#FACC15',26);beep(990,.15);banner('⭐ Fruta dourada! +50');
+  if(ev.ateGolden){healSnake(5);golden=null;burst(snake[0],'#FACC15',26);beep(990,.15);banner('⭐ Fruta dourada! +50');
     snakeSay('FRUTA DOURADA! +50, que delícia ⭐🐍',2);}
   if(ev.escaped){escapes++;ghostUntil=Date.now()+2000;burst(snake[0],'#22D3EE',30);beep(440,.2,'triangle');
     banner(ev.shieldUsed?'🛡️ Escudo + modo fantasma: ela continua!':'👻 Modo fantasma! Encolheu e continua viva!');
-    feed('👻 Encurralada? Modo fantasma/shrink — ela NUNCA morre (fuga nº '+escapes+')');
-    snakeSay(pick(['Quase me enrolei! Modo fantasma e sigo viva 👻🛡️','Ufa! Escapei de novo, eu nunca morro 🐍✨']),2);}
+    feed('👻 Encurralada? Modo fantasma/shrink — ela escapa do próprio corpo (fuga nº '+escapes+')');
+    snakeSay(pick(['Quase me enrolei! Modo fantasma e sigo viva 👻🛡️','Ufa! Escapei do meu próprio corpo de novo 🐍✨']),2);}
   if(ev.shed){snakeSay('Troca de pele! Tô novinha e +100 pontos 🐍✨',2);banner('🐍 Troca de pele! +100 e segue o jogo');feed('🐍 Tamanho máximo: troca de pele, +100 pontos');burst(snake[0],'#FACC15',30);beep(880,.25);}
   const dk=dir.x+','+dir.y;
   if(prevDirKey&&dk!==prevDirKey)dust(snake[Math.min(snake.length-1,2)],8); /* poeira na curva */
@@ -603,14 +637,29 @@ function makeBellyTexture(){
 function realisticMaterials(){
   if(bodyMat)return;
   const tex=makeScaleTexture();
-  bodyMat=new THREE.MeshPhysicalMaterial({map:tex,bumpMap:bumpTex,bumpScale:.5,
-    roughness:.42,metalness:0,clearcoat:.55,clearcoatRoughness:.35,
+  bodyMat=new THREE.MeshPhysicalMaterial({map:tex,bumpMap:bumpTex,bumpScale:.68,
+    roughness:.30,metalness:0,clearcoat:.85,clearcoatRoughness:.22,
     sheen:.25,sheenColor:new THREE.Color(0x9fd8c0),iridescence:.12,iridescenceIOR:1.3});
   bellyMat=new THREE.MeshPhysicalMaterial({map:makeBellyTexture(),color:0xf3e5bd,
     roughness:.48,clearcoat:.65,clearcoatRoughness:.3});}
 /* ===== Espectadores: humanos na plateia, FORA da cerca ===== */
 const viewers=[];const VIEWER_COLORS=[0x3B5BDB,0x7C3AED,0xD946EF,0xFACC15,0x22C55E,0xFE2C55,0x0EA5E9,0xF97316];
-const SKIN=[0xf2c79b,0xd9a066,0xa96b3f,0x7c4a2d,0xffdbb4];
+const SKIN=[0xf2c79b,0xd9a066,0xa96b3f,0x7c4a2d,0xffdbb4,0xc68642,0x8d5524,0xe0ac69];
+function fabricTex(hex,pattern){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  const col='#'+hex.toString(16).padStart(6,'0');g.fillStyle=col;g.fillRect(0,0,128,128);
+  for(let i=0;i<2600;i++){g.fillStyle='rgba(255,255,255,'+(Math.random()*.07)+')';g.fillRect(Math.random()*128,Math.random()*128,1.4,1.4);
+    g.fillStyle='rgba(0,0,0,'+(Math.random()*.09)+')';g.fillRect(Math.random()*128,Math.random()*128,1.4,1.4);}
+  g.fillStyle='rgba(255,255,255,.55)';
+  if(pattern===0)for(let y=8;y<128;y+=24)g.fillRect(0,y,128,7);            /* listras */
+  else if(pattern===1)for(let x=10;x<128;x+=28)for(let y=10;y<128;y+=28){g.beginPath();g.arc(x,y,5,0,7);g.fill();} /* bolinhas */
+  else if(pattern===2){for(let x=0;x<128;x+=32)g.fillRect(x,0,13,128);g.fillStyle='rgba(0,0,0,.28)';for(let y=0;y<128;y+=32)g.fillRect(0,y,128,13);} /* xadrez */
+  else{const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,255,255,.28)');gr.addColorStop(1,'rgba(0,0,0,.30)');g.fillStyle=gr;g.fillRect(0,0,128,128);}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+function skinTex(hex){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  g.fillStyle='#'+hex.toString(16).padStart(6,'0');g.fillRect(0,0,128,128);
+  for(let i=0;i<1800;i++){g.fillStyle=Math.random()<.5?'rgba(255,235,210,.10)':'rgba(90,45,20,.10)';
+    g.fillRect(Math.random()*128,Math.random()*128,1.6,1.6);}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 const HAIR=[0x1c1410,0x3a2415,0x6b4423,0x111111,0x8a5a2b,0x444444];
 /* cercado retangular em volta da arena (18x26 -> mundo x±8.5 z±12.5) */
 const FENCE={x:10.2,z:14.2};
@@ -646,28 +695,28 @@ const _geoCache={};
 function geo(key,make){return _geoCache[key]||(_geoCache[key]=make());}
 function buildHuman(idx){
   const g=new THREE.Group();
-  const shirt=new THREE.MeshStandardMaterial({color:VIEWER_COLORS[idx%VIEWER_COLORS.length],roughness:.65});
-  const pants=new THREE.MeshStandardMaterial({color:[0x2b3a55,0x333333,0x5b4632,0x274046][idx%4],roughness:.8});
-  const skin=new THREE.MeshStandardMaterial({color:SKIN[idx%SKIN.length],roughness:.6});
+  const shirt=new THREE.MeshStandardMaterial({map:fabricTex(VIEWER_COLORS[idx%VIEWER_COLORS.length],idx%4),roughness:.82});
+  const pants=new THREE.MeshStandardMaterial({map:fabricTex([0x2b3a55,0x333333,0x5b4632,0x274046][idx%4],2),roughness:.9});
+  const skin=new THREE.MeshStandardMaterial({map:skinTex(SKIN[idx%SKIN.length]),roughness:.55});
   const hairM=new THREE.MeshStandardMaterial({color:HAIR[idx%HAIR.length],roughness:.9});
   const mk=(geometry,mat,x,y,z)=>{const m=new THREE.Mesh(geometry,mat);
     m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;};
   /* pernas com pivô no quadril + sapatos */
   const legs=[];
   [-1,1].forEach(sd=>{
-    const hip=new THREE.Group();hip.position.set(.14*sd,.78,0);g.add(hip);
-    const leg=new THREE.Mesh(geo('leg',()=>new THREE.CylinderGeometry(.10,.085,.72,8)),pants);
-    leg.position.y=-.36;leg.castShadow=true;hip.add(leg);
+    const hip=new THREE.Group();hip.position.set(.135*sd,.88,0);g.add(hip);
+    const leg=new THREE.Mesh(geo('leg',()=>new THREE.CylinderGeometry(.095,.075,.84,10)),pants);
+    leg.position.y=-.42;leg.castShadow=true;hip.add(leg);
     const shoe=new THREE.Mesh(geo('shoe',()=>new THREE.BoxGeometry(.17,.09,.30)),
       new THREE.MeshStandardMaterial({color:0xf5f5f5,roughness:.5}));
-    shoe.position.set(0,-.74,.06);hip.add(shoe);legs.push(hip);});
+    shoe.position.set(0,-.86,.06);hip.add(shoe);legs.push(hip);});
   /* tronco (camiseta) levemente afunilado + barriga suave */
-  const torso=mk(geo('torso',()=>new THREE.CylinderGeometry(.27,.21,.62,12)),shirt,0,1.09,0);
+  const torso=mk(geo('torso',()=>new THREE.CylinderGeometry(.26,.20,.72,14)),shirt,0,1.22,0);
   torso.scale.z=.78;
   /* braços com pivô no ombro: manga + antebraço + mão */
   const arms=[];
   [-1,1].forEach(sd=>{
-    const sh=new THREE.Group();sh.position.set(.32*sd,1.34,0);g.add(sh);
+    const sh=new THREE.Group();sh.position.set(.31*sd,1.50,0);g.add(sh);
     const upper=new THREE.Mesh(geo('upper',()=>new THREE.CylinderGeometry(.085,.075,.34,8)),shirt);
     upper.position.y=-.16;upper.castShadow=true;sh.add(upper);
     const fore=new THREE.Mesh(geo('fore',()=>new THREE.CylinderGeometry(.065,.055,.32,8)),skin);
@@ -676,22 +725,39 @@ function buildHuman(idx){
     hand.position.y=-.66;sh.add(hand);
     sh.rotation.z=sd*.18;arms.push(sh);});
   /* cabeça humana: rosto, olhos, nariz, boca, cabelo */
-  const headG=new THREE.Group();headG.position.y=1.62;g.add(headG);
-  const head=new THREE.Mesh(geo('head',()=>new THREE.SphereGeometry(.27,18,14)),skin);
-  head.scale.set(.92,1.05,.96);head.castShadow=true;headG.add(head);
+  const headG=new THREE.Group();headG.position.y=1.82;g.add(headG);
+  const head=new THREE.Mesh(geo('head',()=>new THREE.SphereGeometry(.235,22,16)),skin);
+  head.scale.set(.90,1.08,.94);head.castShadow=true;headG.add(head);
   [-1,1].forEach(sd=>{
-    const eye=new THREE.Mesh(geo('eye',()=>new THREE.SphereGeometry(.032,8,6)),
-      new THREE.MeshBasicMaterial({color:0x14142a}));
-    eye.position.set(.095*sd,.03,.245);headG.add(eye);
+    const white=new THREE.Mesh(geo('eyew',()=>new THREE.SphereGeometry(.040,10,8)),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
+    white.scale.set(1,.82,.55);white.position.set(.082*sd,.035,.205);headG.add(white);
+    const eye=new THREE.Mesh(geo('eye',()=>new THREE.SphereGeometry(.020,8,6)),
+      new THREE.MeshBasicMaterial({color:[0x2b1a10,0x3a5a2a,0x2a4a6a][idx%3]}));
+    eye.position.set(.082*sd,.035,.235);headG.add(eye);
+    const brow=new THREE.Mesh(geo('brow',()=>new THREE.BoxGeometry(.085,.016,.02)),hairM);
+    brow.position.set(.082*sd,.105,.215);brow.rotation.z=-.12*sd;headG.add(brow);
+    const cheek=new THREE.Mesh(geo('cheek',()=>new THREE.SphereGeometry(.045,8,6)),
+      new THREE.MeshBasicMaterial({color:0xe88a7a,transparent:true,opacity:.45}));
+    cheek.scale.set(1,.7,.4);cheek.position.set(.125*sd,-.055,.185);headG.add(cheek);
     const ear=new THREE.Mesh(geo('ear',()=>new THREE.SphereGeometry(.06,8,6)),skin);
-    ear.position.set(.25*sd,0,0);headG.add(ear);});
+    ear.position.set(.215*sd,0,0);headG.add(ear);});
   const nose=new THREE.Mesh(geo('nose',()=>new THREE.SphereGeometry(.045,8,6)),skin);
-  nose.position.set(0,-.04,.26);headG.add(nose);
+  nose.scale.set(.8,1.25,.9);nose.position.set(0,-.035,.225);headG.add(nose);
   const mouth=new THREE.Mesh(geo('mouth',()=>new THREE.TorusGeometry(.07,.016,6,12,Math.PI)),
     new THREE.MeshBasicMaterial({color:0x8a4b3a}));
-  mouth.position.set(0,-.10,.235);mouth.rotation.z=Math.PI;headG.add(mouth);
-  const hair=new THREE.Mesh(geo('hair',()=>new THREE.SphereGeometry(.285,18,12,0,Math.PI*2,0,Math.PI*.55)),hairM);
-  hair.scale.set(.95,1,.98);hair.position.set(0,.045,-.02);hair.castShadow=true;headG.add(hair);
+  mouth.scale.set(.85,.7,1);mouth.position.set(0,-.105,.20);mouth.rotation.z=Math.PI;headG.add(mouth);
+  const hair=new THREE.Mesh(geo('hair',()=>new THREE.SphereGeometry(.25,20,14,0,Math.PI*2,0,Math.PI*.58)),hairM);
+  hair.scale.set(.94,1,.97);hair.position.set(0,.05,-.025);hair.castShadow=true;headG.add(hair);
+  const style=idx%4;
+  if(style===1){const long=new THREE.Mesh(geo('hairlong',()=>new THREE.BoxGeometry(.34,.62,.13)),hairM);
+    long.position.set(0,-.28,-.17);long.castShadow=true;headG.add(long);}          /* cabelo longo */
+  else if(style===2){const bun=new THREE.Mesh(geo('bun',()=>new THREE.SphereGeometry(.11,12,10)),hairM);
+    bun.position.set(0,.24,-.12);headG.add(bun);}                                   /* coque */
+  else if(style===3){const mo=new THREE.Mesh(geo('mohawk',()=>new THREE.BoxGeometry(.07,.20,.40)),hairM);
+    mo.position.set(0,.27,-.01);headG.add(mo);}                                     /* moicano */
+  else{const fringe=new THREE.Mesh(geo('fringe',()=>new THREE.BoxGeometry(.36,.10,.08)),hairM);
+    fringe.position.set(0,.16,.17);fringe.rotation.x=.35;headG.add(fringe);}        /* franja */
   return{group:g,arms,legs,headG,torso};}
 function spawnViewer(user,avatarUrl,excitement=1){
   if(!renderer||!snake||!snake.length)return;
@@ -989,7 +1055,8 @@ function init3D(){
     pupil.scale.set(.32,1.15,.55);pupil.position.set(0,0,.105); /* pupila vertical */
     const glint=new THREE.Mesh(new THREE.SphereGeometry(.032,8,6),
       new THREE.MeshBasicMaterial({color:0xffffff}));
-    glint.position.set(.05,.06,.13);
+    glint.position.set(.05,.06,.13);glint.scale.setScalar(1.5);
+    const glint2=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));glint2.position.set(-.045,-.05,.135);g.add(glint2);
     const brow=new THREE.Mesh(new THREE.SphereGeometry(.17,12,8),bodyMat);
     brow.scale.set(1.15,.42,1);brow.position.set(0,.13,-.02);
     g.add(iris,pupil,glint,brow);
@@ -1061,7 +1128,7 @@ function render3D(alpha){
     const hp0=spine[0],dirV=new THREE.Vector3(dir.x,0,dir.y);
     spine.unshift(hp0.clone().addScaledVector(dirV,.55).setY(.78));
     const curve=new THREE.CatmullRomCurve3(spine,false,'catmullrom',.35);
-    const TUB=140,RAD=14,pos=[],nor=[],uv=[],idx=[];
+    const TUB=170,RAD=18,pos=[],nor=[],uv=[],idx=[];
     const up=new THREE.Vector3(0,1,0);
     const vRepeat=Math.max(1.2,pts.length/7);
     for(let i=0;i<=TUB;i++){
@@ -1096,12 +1163,12 @@ function render3D(alpha){
   }
   /* cabeça orientada pela direção */
   const hp=pts[0];
-  headGroup.position.set(hp.x,.82+Math.sin(t*5.2)*.07,hp.z);
+  headGroup.position.set(hp.x,roundOver?.34:.82+Math.sin(t*5.2)*.07,hp.z);
   headGroup.rotation.x=-.24+Math.sin(t*3.1)*.06; /* balanço da cabeça */
   headGroup.rotation.y=Math.atan2(dir.x,dir.y)+Math.sin(t*2.3)*.07;
-  headGroup.rotation.z=Math.sin(t*4.1)*.05;
+  headGroup.rotation.z=roundOver?.9:Math.sin(t*4.1)*.05;
   const flick=(Math.sin(t*1.7)>.35)?1:.08; /* língua entra e sai */
-  tongue.scale.z=flick;tongue.visible=flick>.2;
+  tongue.scale.z=flick;tongue.visible=!roundOver&&flick>.2;
   tongue.rotation.y=Math.sin(t*13)*.28; /* língua tremendo */
   if(t-lastDustAt>.38){lastDustAt=t; /* poeira do deslize */
     dust(snake[Math.min(snake.length-1,3)],3);}
@@ -1174,15 +1241,11 @@ function beep(freq,dur=.1,type='sine'){
   o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}
 
 /* ===== MÚSICA generativa (WebAudio, sem arquivos) + playlist por clima ===== */
-const TRACKS=[
- {id:'animada',nome:'🎵 Animada',bpm:122,root:57,wave:'triangle',
-  bass:[0,-1,7,-1,9,-1,7,-1,5,-1,7,-1,4,-1,2,-1],mel:[12,-1,16,-1,19,-1,16,14,12,-1,14,-1,16,-1,-1,-1]},
- {id:'festa',nome:'🎉 Festa',bpm:132,root:60,wave:'square',
-  bass:[0,0,-1,0,7,7,-1,7,9,9,-1,9,7,5,4,2],mel:[12,16,19,16,21,19,16,14,12,14,16,19,24,-1,19,-1]},
- {id:'calma',nome:'🌙 Calma',bpm:84,root:53,wave:'sine',
-  bass:[0,-1,-1,-1,7,-1,-1,-1,5,-1,-1,-1,3,-1,-1,-1],mel:[12,-1,-1,15,-1,-1,19,-1,17,-1,-1,15,-1,-1,-1,-1]},
- {id:'tensao',nome:'😈 Tensão vilão',bpm:104,root:50,wave:'sawtooth',
-  bass:[0,0,1,0,0,0,6,5,0,0,1,0,8,6,3,1],mel:[12,-1,13,-1,12,-1,18,-1,17,-1,13,-1,12,-1,-1,-1]}];
+const TRACKS=[ /* ambient/electronic suave, estilo playlist — pads + beat macio */
+ {id:'animada',nome:'🌅 Pôr do Sol Lo-Fi',bpm:76,chords:[[57,60,64,71],[53,57,60,65],[55,59,62,67],[52,55,59,64]],pluck:[12,16,19,16,21,19,16,14]},
+ {id:'festa',nome:'🎉 Festa Suave',bpm:96,chords:[[60,64,67,71],[57,60,64,69],[53,57,60,65],[55,59,62,67]],pluck:[12,16,19,24,21,19,16,19]},
+ {id:'calma',nome:'🌌 Noite Estrelada',bpm:64,chords:[[53,57,60,64],[50,53,57,62],[48,52,55,60],[55,59,62,65]],pluck:[12,15,19,17,15,12,10,12]},
+ {id:'tensao',nome:'😈 Tensão Cinematográfica',bpm:72,chords:[[50,53,57,60],[49,53,56,61],[48,51,55,60],[51,55,58,63]],pluck:[12,13,12,18,17,13,12,10]}];
 let musicOn=false,musicIdx=0,musicStep=0,musicNextT=0,musicTimer=null,masterGain=null,moodUntil=0,prevIdx=0,noiseBuf=null;
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function musicLabel(){const el=document.getElementById('musicLabel');
@@ -1211,25 +1274,40 @@ function drum(kind,t0){if(kind==='kick'){tone(150,t0,.16,'sine',.5,45);return;}
   g.gain.setValueAtTime(kind==='hat'?.10:.28,t0);
   g.gain.exponentialRampToValueAtTime(.001,t0+dur);
   src.connect(f).connect(g).connect(masterGain);src.start(t0);src.stop(t0+dur+.02);}
-function scheduleMusic(){if(!musicOn)return;const tr=TRACKS[musicIdx],spb=60/tr.bpm/2;
-  while(musicNextT<audioCtx.currentTime+.28){
-    const st=musicStep%16,t0=Math.max(musicNextT,audioCtx.currentTime);
-    if(st%4===0)drum('kick',t0);if(st%4===2)drum('snare',t0);if(st%2===1)drum('hat',t0);
-    const b=tr.bass[st];if(b>=0)tone(mf(tr.root-12+b),t0,spb*1.7,'triangle',.34);
-    const m=tr.mel[st];if(m>=0){tone(mf(tr.root+m),t0,spb*1.9,tr.wave,tr.id==='tensao'?.10:.16);
-      if(tr.id==='festa'&&st%4===0)tone(mf(tr.root+m+7),t0,spb*2,'triangle',.08);}
+function pad(freq,t0,dur,vol){[-6,5].forEach(det=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+  o.type='triangle';o.frequency.value=freq;o.detune.value=det;f.type='lowpass';f.frequency.value=1400;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+dur*.35);
+  g.gain.setValueAtTime(vol,t0+dur*.7);g.gain.linearRampToValueAtTime(0,t0+dur);
+  o.connect(f).connect(g).connect(masterGain);o.start(t0);o.stop(t0+dur+.1);});}
+function scheduleMusic(){if(!musicOn)return;const tr=TRACKS[musicIdx],spb=60/tr.bpm/2,bar=spb*16;
+  while(musicNextT<audioCtx.currentTime+.35){
+    const st=musicStep%64,t0=Math.max(musicNextT,audioCtx.currentTime);
+    const chord=tr.chords[Math.floor(st/16)%4];
+    if(st%16===0){chord.forEach(n=>pad(mf(n),t0,bar*1.05,.045));       /* acorde ambiente */
+      tone(mf(chord[0]-12),t0,bar*.9,'sine',.20);}                       /* baixo macio */
+    if(st%8===0)tone(120,t0,.22,'sine',.22,52);                          /* kick suave */
+    if(st%8===4)drum('hat',t0);                                          /* shaker leve */
+    if(st%4===2&&Math.random()<.8){const n=chord[1]+tr.pluck[(st/2|0)%8]-12;
+      tone(mf(n+12),t0,spb*3.2,'sine',.055);}                            /* pluck espaçado */
     musicStep++;musicNextT+=spb;}
-  if(moodUntil&&Date.now()>moodUntil){moodUntil=0;musicIdx=prevIdx;musicLabel();}}
+  if(moodUntil&&Date.now()>moodUntil){moodUntil=0;crossfadeTo(prevIdx);}}
+function crossfadeTo(i){if(i===musicIdx){musicLabel();return;}
+  if(masterGain&&musicOn){const base=(+document.getElementById('volMusic').value)/100*.5,t=audioCtx.currentTime;
+    masterGain.gain.cancelScheduledValues(t);
+    masterGain.gain.setValueAtTime(masterGain.gain.value,t);
+    masterGain.gain.linearRampToValueAtTime(base*.25,t+.45);            /* sai */
+    masterGain.gain.linearRampToValueAtTime(base,t+1.15);}              /* entra */
+  musicIdx=i;musicStep=0;musicLabel();}
 function setMusic(on){ensureAudio();musicOn=on;
   if(on){musicNextT=audioCtx.currentTime+.06;musicStep=0;
     clearInterval(musicTimer);musicTimer=setInterval(scheduleMusic,90);scheduleMusic();}
   else clearInterval(musicTimer);
   musicLabel();}
-function nextTrack(){prevIdx=musicIdx=(musicIdx+1)%TRACKS.length;moodUntil=0;musicStep=0;musicLabel();
+function nextTrack(){prevIdx=(musicIdx+1)%TRACKS.length;moodUntil=0;crossfadeTo(prevIdx);
   feed('🎵 Playlist: '+TRACKS[musicIdx].nome);}
 function musicMood(id,durMs){const i=TRACKS.findIndex(t=>t.id===id);if(i<0||!musicOn)return;
   if(musicIdx!==i)prevIdx=musicIdx;
-  musicIdx=i;moodUntil=Date.now()+(durMs||7000);musicLabel();}
+  moodUntil=Date.now()+(durMs||7000);crossfadeTo(i);}
 function musicDuck(on){if(!masterGain)return;const base=(+document.getElementById('volMusic').value)/100*.5;
   masterGain.gain.linearRampToValueAtTime(on?base*.35:base,audioCtx.currentTime+.18);}
 
@@ -1331,18 +1409,30 @@ function pumpSpeech(){
   feed('🐍💬 '+text);
   const dur=Math.min(6500,Math.max(2400,text.length*75));
   if(voiceOn&&priority>=2&&'speechSynthesis' in window){
-    const clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').replace(/\s+/g,' ').trim();
-    const villain=/espinho|leão|vilã|bomba|escureceu|bagunça|tremendo/i.test(text);
-    const party=/festa|dourada|turbo|heart me|obrigada|bem-vind/i.test(text);
-    const spoken=(party?'Uhuu! ':'')+(villain?'Ai, ai, ai! ':'')+clean;
-    const u=new SpeechSynthesisUtterance(spoken);u.lang='pt-BR';
-    u.rate=villain?.96:(party?1.09:1.02);
-    u.pitch=villain?.92:(party?1.3:1.16);
-    u.onend=()=>musicDuck(false);u.onerror=()=>musicDuck(false);musicDuck(true);
+    /* voz humana: respira na vírgula, pausa no ponto, entonação natural */
+    const clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'')
+      .replace(/(\w)\1{2,}/g,'$1$1').replace(/\s+/g,' ').trim();
+    const villain=/espinho|leão|vilã|bomba|escureceu|bagunça|tremendo|dor|fraquinha|caí/i.test(text);
+    const party=/festa|dourada|turbo|heart me|obrigada|bem-vind|venc/i.test(text);
     const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('pt'));
-    const v=vs.find(v=>/female|maria|francisca|luciana|fernanda|google.*portugu/i.test(v.name))||vs.find(v=>v.lang.toLowerCase()==='pt-br')||vs[0];
-    if(v)u.voice=v;
-    speechSynthesis.speak(u);}
+    const voice=vs.find(v=>/natural|neural|francisca|maria|luciana|fernanda|google.*portugu/i.test(v.name))
+      ||vs.find(v=>v.lang.toLowerCase()==='pt-br')||vs[0];
+    const parts=clean.match(/[^.!?…]+[.!?…]*|[^,;:]+[,;:]/g)||[clean];
+    musicDuck(true);
+    let i=0;
+    const speakNext=()=>{
+      if(i>=parts.length||!voiceOn){musicDuck(false);return;}
+      const part=parts[i].trim();if(!part){i++;speakNext();return;}
+      const u=new SpeechSynthesisUtterance(part);u.lang='pt-BR';if(voice)u.voice=voice;
+      const last=i===parts.length-1;
+      u.rate=villain?.94:(party?1.0:.98);                       /* ritmo de conversa */
+      u.pitch=(villain?.96:(party?1.10:1.04))+(last?-.04:.02);  /* cai no fim da frase */
+      u.onend=u.onerror=()=>{
+        const punct=part.slice(-1);
+        const pause=punct===','||punct===';'?200:punct==='!'||punct==='?'?330:punct==='.'||punct==='…'?420:140;
+        i++;setTimeout(speakNext,pause);};                       /* respiração */
+      speechSynthesis.speak(u);};
+    speakNext();}
   lastSpokeAt=Date.now();
   setTimeout(()=>{bubble.classList.remove('show');speaking=false;
     setTimeout(pumpSpeech,350);},dur);}
@@ -1369,14 +1459,14 @@ function snakeBrainReply(user,rawText){
     `Boa tarde, ${name}! Espero que sua tarde esteja leve ✨`]);
   if(/\b(oi|ola|eai|eae|opa|hey|alo)\b/.test(t))return pick([
     `Oi, ${name}! Que bom que você chegou 🐍💜`,
-    `Olá, ${name}! Eu sou a cobra imortal da live ✨`,
+    `Olá, ${name}! Eu sou a Snake, a cobra da live ✨`,
     `E aí, ${name}! Bora me ajudar a crescer? Manda fruta! 🍎`]);
   if(has('como voce ta','como vc ta','tudo bem','como esta'))return pick([
     `Tô ótima, ${name}! Viva há um tempão e sem morrer nunca 🛡️`,
     `Melhor agora que você falou comigo, ${name} 💜`]);
   if(has('seu nome','quem e voce','quem e vc'))return pick([
-    `Eu sou a Snake, a cobra imortal da live, ${name}! 🐍`,
-    `Me chama de Snake, ${name}. Eu nunca morro, acredita? 🛡️`]);
+    `Eu sou a Snake, a cobra da live, ${name}! 🐍`,
+    `Me chama de Snake, ${name}. Herói me cura, vilão me machuca, acredita? ⚔️`]);
   if(has('quantos pontos','pontos','placar','score'))return pick([
     `Tô com ${score} pontos, ${name}! E subindo 🚀`,
     `${score} pontinhos, ${name}. Manda uma rosa que vira fruta dourada ⭐`]);
@@ -1400,9 +1490,9 @@ function snakeBrainReply(user,rawText){
     `Imagina, ${name}! Eu que agradeço a companhia 💜`,
     `Por nada, ${name}! Fica mais um pouquinho ✨`]);
   if(has('ajuda','como funciona','o que voce faz','como joga'))return
-    `${name}, eu caço fruta sozinha e nunca morro! Você ajuda com fruta, turbo, likes e presentes 🎁`;
+    `${name}, eu caço fruta sozinha! Heróis me curam e vilões tiram minha vida. Se zerar, é game over! 🎁`;
   if(has('morre','morrer','morte'))return
-    `Morrer? Eu? Nunca, ${name}! Sou imortal 🛡️🐍`;
+    `Morrer eu posso sim, ${name}, se os vilões zerarem minha vida! Me protege? 💔`;
   if(has('fome','comer','comida'))return
     `Fome eu tenho sempre, ${name}! Manda fruta que eu devoro 🍎`;
   return pick([
@@ -1414,7 +1504,7 @@ const AMBIENT_LINES=[
   'Heróis mandam GG 🎮, vilões mandam Rosa 🌹 — de que lado você tá?',
   'Quem chegou agora, fala um oi pra mim! 🐍💜',
   'Likes enchem minha energia e ativam o turbo ⚡',
-  'Eu nunca morro, gente. Vilão pode tentar com Rosa de 1 moedinha 🌹😏',
+  'Minha vida tá na barra aí em cima, gente. Rosa de vilão tira 4, GG de herói cura 🌹🎮',
   'Digita FRUTA no chat pra trocar minha comidinha de lugar 🍎',
   'Compartilha a live que eu ganho fruta bônus ↗️⭐',
   'Tô de olho nessa fruta… ela não escapa 🐍🍎',
@@ -1460,13 +1550,12 @@ function battleAdd(hero,pts){if(hero)heroScore+=pts;else villScore+=pts;
   const h=document.getElementById('heroScore'),v=document.getElementById('villScore'),f=document.getElementById('heroFill');
   if(h)h.textContent=heroScore;if(v)v.textContent=villScore;
   if(f)f.style.width=(heroScore+villScore?heroScore/(heroScore+villScore)*100:50)+'%';}
-setInterval(()=>{if(Date.now()<battleEnds)return;battleEnds=Date.now()+180000;
-  if(heroScore||villScore){const hero=heroScore>=villScore;
-    banner(hero?'😇 HERÓIS venceram a rodada!':'😈 VILÕES venceram a rodada (ela continua viva!)');
-    feed('⚔️ Rodada: Heróis '+heroScore+' x '+villScore+' Vilões');
-    snakeSay(hero?'Os heróis venceram essa rodada! Obrigada, galera 😇🐍':'Vilões venceram a rodada… mas eu continuo viva, tá? 😈🐍',2);
-    giftFx(hero?'😇':'😈');musicMood(hero?'festa':'tensao',8000);confettiBurst(56);audienceWave();cameraEvent('wide');}
-  heroScore=0;villScore=0;battleAdd(true,0);},5000);
+setInterval(()=>{if(roundOver||Date.now()<battleEnds)return;
+  heroRounds++; /* sobreviveu os 3 min com vida: heróis vencem */
+  banner('😇 HERÓIS VENCERAM A RODADA! Ela sobreviveu!');
+  feed('⚔️ Rodada: ela sobreviveu com '+Math.round(hp)+' de vida. Heróis vencem!');
+  giftFx('😇');musicMood('festa',8000);confettiBurst(70);audienceWave();cameraEvent('wide');
+  newRound(true);},1000);
 function focusViewer(user,heart){
   const v=typeof viewers!=='undefined'?viewers.find(x=>x.user===user):null;
   if(v){focusSlot=v.slot;focusUntil=Date.now()+3800;v.cheer=2.5;v.cheerAt=Date.now();v.until=Date.now()+30000;
@@ -1487,7 +1576,7 @@ function applyGift(user,data){
   else if(label==='GG'){golden=freeCell();efeito='fruta dourada (herói)';
     fala=`GG ${de}! Bom jogo pra nós, fruta dourada a caminho 🎮⭐`;}
   else if(label==='Rosa'){slowUntil=now+6000;efeito='espinhos! ela desacelera (vilão)';
-    fala=`Ai, espinhos ${art} Rosa ${de}! Vou devagarinho… mas não morro 🌹😈`;
+    fala=`Ai, espinhos ${art} Rosa ${de}! Isso machuca, gente… 🌹💔`;
     for(let i=0;i<3;i++)setTimeout(()=>giftFx('🌵'),i*250);}
   else if(label==='TikTok'){danceUntil=now+2200;efeito='distração: ela para e dança (vilão)';
     fala=`Opa, musiquinha ${de}! Não resisti, vou dançar um pouquinho 🎵💃`;
@@ -1508,7 +1597,7 @@ function applyGift(user,data){
   else if(label==='Coração com os dedos'){shield++;efeito='escudo (herói)';
     fala=`Obrigada ${art} Coraçãozinho ${de}! Ganhei um escudo 🫰🛡️`;}
   else if(label==='Pistola de dinheiro'){efeito='chuva de bombas que ela desvia (vilão)';
-    fala=`Chuva de bombas ${de}! Desviando de tudo, eu nunca morro 💸💣`;
+    fala=`Chuva de bombas ${de}! Ai, isso dói muito! Heróis, socorro! 💸💣`;
     for(let i=0;i<7;i++)setTimeout(()=>giftFx('💣'),i*300);}
   else if(label==='Cisne'){slowUntil=0;darkUntil=0;danceUntil=0;golden=freeCell();placeFood();growPending+=5;score+=80;
     efeito='limpa os vilões + chuva de frutas (herói)';
@@ -1516,7 +1605,7 @@ function applyGift(user,data){
   else if(label==='Leão'||coins>=29999){ /* vilão máximo: evento, mas NUNCA mata */
     darkUntil=now+10000;slowUntil=now+8000;partyUntil=now+15000;pts=300;
     efeito='VILÃO MÁXIMO: rugido, nuvem escura e espinhos';
-    fala=`O LEÃO ${de} RUGIU!!! Tô tremendo… mas continuo viva, eu nunca morro 🦁😈`;
+    fala=`O LEÃO ${de} RUGIU!!! Ai, que dor! Minha vida despencou, heróis, me salvem! 🦁💔`;
     for(let i=0;i<5;i++)setTimeout(()=>giftFx(pick(['🦁','💥','☁️','🌵'])),i*350);}
   else if(coins>=1000){partyUntil=now+18000;turboUntil=now+8000;growPending+=10;shield++;golden=freeCell();score+=200;
     efeito='FESTA TOTAL: céu estrelado, +10 e escudo (herói)';
@@ -1532,6 +1621,12 @@ function applyGift(user,data){
     fala=`Obrigada ${art} ${label} ${de}! Ganhei um escudo ${emoji}🛡️`;}
   else{golden=freeCell();efeito='fruta dourada (herói)';
     fala=`Obrigada ${art} ${label} ${de}! Fruta dourada a caminho ${emoji}⭐`;}
+  const DMG={'Rosa':4,'TikTok':3,'Donut':12,'Rosquinha':12,'Boné':10,'Confete':8,'Pistola de dinheiro':25,'Leão':60};
+  const HEAL={'Heart Me':10,'GG':3,'Mini Dino':8,'Garça de papel':12,'Coração com as mãos':15,'Coração com os dedos':5,'Cisne':30,'Galáxia':50};
+  if(!hero){const d=DMG[label]||Math.min(40,Math.max(3,Math.round(Math.log10(coins+1)*10)));
+    const dealt=damageSnake(d,user,label);efeito+=' • −'+dealt+' de vida';}
+  else{const h=HEAL[label]||(coins>=1000?50:coins>=500?25:coins>=100?15:coins>=30?8:coins>=5?5:3);
+    healSnake(h);efeito+=' • +'+h+' de vida';}
   battleAdd(hero,pts);addPoints(user,pts);giftFx(emoji);
   musicMood(hero?(coins>=100?'festa':'animada'):'tensao',hero?9000:6500);
   cameraEvent(hero&&coins>=100?'wide':(!hero?'close':'follow'));
@@ -1564,26 +1659,26 @@ const LiveEvents={
         snakeSay(snakeBrainReply(user,raw),1);}}
     else if(type==='like'){
       const n=data.count||1;totalLikes+=n;energy+=n*0.6;addPoints(user,Math.max(1,Math.round(n/10)));
-      if(energy>=100){energy=0;turboUntil=Date.now()+6000;banner('⚡ ENERGIA CHEIA! TURBO DA GALERA!');feed('⚡ Likes encheram a energia: TURBO!');beep(1040,.25);
+      if(energy>=100){healSnake(10);energy=0;turboUntil=Date.now()+6000;banner('⚡ ENERGIA CHEIA! TURBO DA GALERA!');feed('⚡ Likes encheram a energia: TURBO!');beep(1040,.25);
         snakeSay('Energia cheia, galera! TURBOOO ⚡🚀',2);musicMood('festa',8000);confettiBurst(40);audienceWave();cameraEvent('low');}
       else if(n>=25&&Date.now()-lastLikeThanksAt>25000){lastLikeThanksAt=Date.now();
         snakeSay(`Obrigada pelos likes, ${prettyName(user)}! Minha energia tá subindo ❤️⚡`,1);}
       updateHud();}
     else if(type==='gift'){applyGift(user,data);}
-    else if(type==='follow'){addPoints(user,10);battleAdd(true,15);feed('➕ @'+user+' virou seguidor');beep(700,.12);focusViewer(user,false);
+    else if(type==='follow'){healSnake(5);addPoints(user,10);battleAdd(true,15);feed('➕ @'+user+' virou seguidor');beep(700,.12);focusViewer(user,false);
       snakeSay(pick([`${bemVindo(user)}, ${prettyName(user)}! Agora você é da família 🐍💜`,`${prettyName(user)} seguiu! Obrigada, fica comigo ✨`]),2);}
-    else if(type==='share'){golden=golden||freeCell();addPoints(user,15);banner('↗️ @'+user+' compartilhou: fruta bônus!');feed('↗️ @'+user+' compartilhou a live');beep(920,.15);
+    else if(type==='share'){healSnake(4);golden=golden||freeCell();addPoints(user,15);banner('↗️ @'+user+' compartilhou: fruta bônus!');feed('↗️ @'+user+' compartilhou a live');beep(920,.15);
       snakeSay(`Obrigada por compartilhar, ${prettyName(user)}! Fruta bônus pra mim ↗️⭐`,2);}
     else if(type==='member'){addPoints(user,1);feed('👋 @'+user+' entrou na live');
       if(Date.now()-lastMemberWelcomeAt>30000){lastMemberWelcomeAt=Date.now();
-        snakeSay(pick([`Oi, ${prettyName(user)}! ${bemVindo(user)} à live da cobra imortal 🐍💜`,
+        snakeSay(pick([`Oi, ${prettyName(user)}! ${bemVindo(user)} à live da Snake! Herói ou vilão, de que lado você tá? ⚔️`,
                        `${prettyName(user)} chegou! Fala um oi pra mim no chat ✨`]),1);}}
   }};
 window.LiveEvents=LiveEvents;
 
 /* Modo demonstração: espectadores simulados */
 const DEMO_NAMES=['maria.clara','joao.pedro7','ana_beatriz','lucas.gamer','julia.santos','pedro.henrique','gabi.oficial','rafael.silva','bia.rodrigues','thiago.melo','carol.dias','felipe.costa'];
-const DEMO_CHATS=['boa noite','oi cobra','você é linda','como você tá?','quantos pontos?','amei essa live','qual seu nome?','boa noite cobra','top demais','você nunca morre mesmo?'];
+const DEMO_CHATS=['boa noite','oi cobra','você é linda','como você tá?','quantos pontos?','amei essa live','qual seu nome?','boa noite cobra','top demais','de que lado você tá, herói ou vilão?'];
 const DEMO_ACTIONS=[
   ['chat',()=>({text:DEMO_CHATS[Math.floor(Math.random()*DEMO_CHATS.length)]})],
   ['chat',()=>({text:DEMO_CHATS[Math.floor(Math.random()*DEMO_CHATS.length)]})],
@@ -1621,7 +1716,7 @@ $('btnVoice').onclick=e=>{voiceOn=!voiceOn;
 $('btnLegend').onclick=()=>$('giftLegend').classList.toggle('min');
 $('btnLegendToggle').onclick=e=>{e.stopPropagation();const l=$('giftLegend');l.classList.toggle('min');e.target.textContent=l.classList.contains('min')?'+':'–';};
 $('btnTest').onclick=()=>$('testPanel').classList.toggle('open');
-$('btnMusic').onclick=()=>{setMusic(!musicOn);if(musicOn)feed('🎵 Playlist ligada: '+TRACKS[musicIdx].nome+' — vilão muda pra tensão, herói pra festa');};
+$('btnMusic').onclick=()=>{setMusic(!musicOn);if(musicOn)feed('🎵 Playlist ambiente ligada: '+TRACKS[musicIdx].nome+' — clima muda sozinho com herói/vilão');};
 $('btnNextTrack').onclick=()=>{if(!musicOn)setMusic(true);nextTrack();};
 $('volMusic').oninput=e=>{if(masterGain)masterGain.gain.value=(+e.target.value)/100*.5;};
 $('btnCamera').onclick=()=>{if(camAuto){camAuto=false;camShotIdx=0;}
@@ -1689,9 +1784,9 @@ connectBridge();
 
 init3D();reset();prevSnake=snake.map(c=>({...c}));requestAnimationFrame(tick);seedDemoAudience();demoLoop();setInterval(updateHud,1000);
 ambientLoop();
-setTimeout(()=>snakeSay('Oi, gente! Eu sou a Snake, a cobra imortal! Fala comigo no chat 🐍💜',2),1200);
-feed('🛡️ MODO IMORTAL: ela nunca morre e ninguém desvia ela. Chat: fruta, turbo, presentes…');
-setTimeout(()=>banner('🐍 Ela nunca morre! Digita FRUTA no chat'),600);
+setTimeout(()=>snakeSay('Oi, gente! Eu sou a Snake. Heróis me curam, vilões tiram minha vida. De que lado você tá? 🐍',2),1200);
+feed('⚔️ HERÓIS x VILÕES: vida na barra, 3 min por rodada. Se zerar, game over e ela revive!');
+setTimeout(()=>banner('⚔️ Heróis curam, vilões machucam! Protejam a Snake!'),600);
 </script>
 </body>
 </html>
