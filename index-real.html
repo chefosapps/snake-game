@@ -144,6 +144,10 @@
   body.fs #feed{font-size:10.5px;line-height:1.3}
   body.fs #feed div:nth-child(n+4){display:none}
   #speechBubble{max-width:34%}
+  #callStrip{font-size:clamp(12.5px,3.6vw,15.5px);font-weight:950;line-height:1.25;margin:2px 0 3px;color:#fff;text-shadow:0 1px 4px #000}
+  #callStrip .h{color:#4ADE80}#callStrip .v{color:#FB7185}
+  #battle.danger{border-color:#FE2C55;box-shadow:0 0 22px rgba(254,44,85,.75);animation:pulse 1s infinite}
+  #battle.final30{border-color:var(--gold);box-shadow:0 0 18px rgba(250,204,21,.6)}
 </style>
 </head>
 <body>
@@ -164,7 +168,7 @@
   </div>
   <div id="boardWrap">
     <div id="gl"></div><div id="webglFallback">😢 Seu navegador/PC não conseguiu iniciar o WebGL 3D.<br>Use a versão 2D (index.html) ou tente outro navegador com aceleração de hardware ligada.</div>
-    <div id="battle"><div class="bt"><span class="hero">😇 HERÓIS <b id="heroMatch">0</b></span><span>×</span><span class="vill"><b id="villMatch">0</b> VILÕES 😈</span></div><div id="matchLabel">primeiro a 25 vence a partida • vitória grande +5 • tempo +3</div><div id="winBar"><div id="winFill"></div></div><div id="winLabel">🏆 VITÓRIA DOS HERÓIS 0/100</div><div id="hpBar"><div id="hpFill"></div></div><div id="hpLabel">❤️ VIDA DA COBRA 100/100</div></div><div id="gameOver"><h2>💀 GAME OVER</h2><p>Os vilões venceram esta rodada!</p><p id="goScore"></p></div>
+    <div id="battle"><div class="bt"><span class="hero">😇 HERÓIS <b id="heroMatch">0</b></span><span>×</span><span class="vill"><b id="villMatch">0</b> VILÕES 😈</span></div><div id="callStrip">⚔️ HERÓIS x VILÕES — manda <span class="h">GG</span> pra ajudar, <span class="v">Rosa</span> pra atrapalhar</div><div id="matchLabel">primeiro a 25 vence • Galáxia/Chuva +5 • tempo só +1 se alguém interagir</div><div id="winBar"><div id="winFill"></div></div><div id="winLabel">🏆 VITÓRIA DOS HERÓIS 0/100</div><div id="hpBar"><div id="hpFill"></div></div><div id="hpLabel">❤️ VIDA DA COBRA 100/100</div></div><div id="gameOver"><h2>💀 GAME OVER</h2><p>Os vilões venceram esta rodada!</p><p id="goScore"></p></div>
     <div id="banner"></div>
     <div id="musicBar"><button id="btnPrevTrack" class="alt" title="Faixa anterior">⏮️</button><button id="btnMusic" class="alt">▶️ Música</button><button id="btnNextTrack" class="alt" title="Próxima faixa">⏭️</button><span id="musicLabel">🎵 Playlist parada</span><input id="volMusic" type="range" min="0" max="100" value="55" title="Volume da música"></div>
     <div id="camLabel">🎥 Câmera: Arena inteira</div><div id="chatCmds">💬 fruta • turbo • dança</div>
@@ -199,7 +203,7 @@
         <span class="chip vill">💸 Pistola 500 = <b>chuva de 5 bombas</b></span>
         <span class="chip vill">☄️ Chuva de estrelas 1000 = <b>meteoro que acerta mata +5</b></span>
         <span class="chip vill">🦁 Leão = <b>bomba gigante</b></span>
-        <span class="chip">🏆 Barra cheia/Galáxia = <b>heróis +5</b> • ❤️ vida zero = <b>vilões +5</b> • ⏱️ tempo = <b>heróis +3</b> • primeiro a <b>25</b></span>
+        <span class="chip">🏆 Barra cheia/Galáxia = <b>heróis +5</b> • ❤️ vida zero = <b>vilões +5</b> • ⏱️ tempo = <b>heróis +1 só com interação</b> • primeiro a <b>25</b></span>
         </div></div>
       </div>
     </div>
@@ -251,6 +255,8 @@ let aliveSince=Date.now(),escapes=0,ghostUntil=0;
 let heroScore=0,villScore=0,battleEnds=Date.now()+180000,hp=100,MAX_HP=100,heroWin=0,MAX_WIN=100,winPending=false,roundId=0,heroRounds=0,villRounds=0,matchResetPending=false,nextLikeMilestone=100,deadUntil=0,roundOver=false,slowUntil=0,danceUntil=0,darkUntil=0,focusUntil=0,focusSlot=null,spotLight=null,spotRing=null;
 let capy=null,capyUntil=0; /* capivara heroína na arena */
 let demo=true,sound=false,waveUntil=0;
+let roundInteracted=false,lastGiftAt=Date.now(),lastInviteAt=0,eventOrigin='real',warned30=false,warned10=false,nearDeathWarned=false;
+function markInteraction(isGift){if(eventOrigin==='demo')return;roundInteracted=true;if(isGift)lastGiftAt=Date.now();}
 let hazards=[],extraFruits=[]; /* perigos físicos dos vilões + frutas da chuva */
 const ranking=new Map();
 
@@ -258,7 +264,7 @@ function reset(){ /* só no carregamento — depois disso ela NUNCA morre nem re
   const N=IMM_CYCLE.length,i=IMM_INDEX.get('9,7'); /* fora do poço */
   snake=[0,1,2].map(k=>({...IMM_CYCLE[(i-k+N)%N]}));
   dir={x:snake[0].x-snake[1].x,y:snake[0].y-snake[1].y};nextDir=dir;
-  score=0;growPending=0;golden=null;shield=0;escapes=0;aliveSince=Date.now();hp=MAX_HP;heroWin=0;winPending=false;capyUntil=0;if(capy)capy.visible=false;deadUntil=0;roundOver=false;clearHazards();extraFruits=[];
+  score=0;growPending=0;golden=null;shield=0;escapes=0;aliveSince=Date.now();hp=MAX_HP;heroWin=0;roundInteracted=false;warned30=false;warned10=false;nearDeathWarned=false;lastGiftAt=Date.now();winPending=false;capyUntil=0;if(capy)capy.visible=false;deadUntil=0;roundOver=false;clearHazards();extraFruits=[];
   placeFood();updateHud();}
 function freeCell(){
   const taken=new Set(snake.map(c=>c.x+','+c.y));
@@ -287,8 +293,10 @@ function updateHud(){
   if(hl)hl.textContent=(hp>25?'❤️':'💔')+' VIDA DA COBRA '+Math.max(0,Math.round(hp))+'/'+MAX_HP+(shield?' • 🛡️ escudo x'+shield:'');
   const wf=document.getElementById('winFill'),wl=document.getElementById('winLabel');
   if(wf)wf.style.width=Math.min(100,heroWin)+'%';
-  if(wl)wl.textContent='🏆 VITÓRIA DOS HERÓIS '+Math.floor(heroWin)+'/'+MAX_WIN;}
-function healSnake(n,win=n){if(roundOver||hp<=0)return;hp=Math.min(MAX_HP,hp+n);
+  if(wl)wl.textContent='🏆 VITÓRIA DOS HERÓIS '+Math.floor(heroWin)+'/'+MAX_WIN;
+  const bt=document.getElementById('battle');
+  if(bt){bt.classList.toggle('danger',hp<=25&&!roundOver);bt.classList.toggle('final30',sec<=30&&sec>0&&!roundOver);}}
+function healSnake(n,win=n){if(roundOver||hp<=0)return;hp=Math.min(MAX_HP,hp+n);if(hp>40)nearDeathWarned=false;
   heroWin=Math.min(MAX_WIN,heroWin+Math.max(0,win));updateHud();
   if(heroWin>=MAX_WIN&&!winPending){winPending=true;setTimeout(()=>heroVictory(5,'barra cheia'),650);}}
 function awardRoundPoints(hero,pts){if(hero)heroRounds+=pts;else villRounds+=pts;
@@ -302,7 +310,7 @@ function heroVictory(pts=5,reason='barra cheia',force=false){if(roundOver||(!for
   const champ=awardRoundPoints(true,pts);
   banner('🏆 HERÓIS VENCERAM! +'+pts+' PONTOS! 🎉',true);
   feed('🏆 VITÓRIA DOS HERÓIS ('+reason+') +'+pts+'! Partida: HERÓIS '+heroRounds+' x '+villRounds+' VILÕES');
-  snakeSay(reason==='Galáxia'?'A GALÁXIA ME DEU A VITÓRIA! Heróis, mais cinco pontos pra vocês! 🌌🏆':pts===3?'Sobrevivi até o fim! Heróis, mais três pontos! ⏱️🏆':'A barra encheu! Os heróis venceram, mais cinco pontos! 🏆🎉',2);
+  snakeSay(reason==='Galáxia'?'A GALÁXIA ME DEU A VITÓRIA! Heróis, mais cinco pontos pra vocês! 🌌🏆':pts===1?'Sobrevivi até o fim! Heróis, mais um ponto! ⏱️🏆':'A barra encheu! Os heróis venceram, mais cinco pontos! 🏆🎉',2);
   giftFx('🏆');musicMood('festa',9000);confettiBurst(90);audienceWave();cameraEvent('wide');updateHud();
   if(champ===true)setTimeout(()=>celebrateMatch(true),1100);
   setTimeout(()=>newRound(true),champ===true?6800:4500);}
@@ -311,7 +319,12 @@ function damageSnake(n,user,label){
   if(shield>0){shield--;feed('🛡️ Escudo bloqueou o dano '+label+'!');banner('🛡️ Escudo bloqueou '+label+'!');updateHud();return 0;}
   hp=Math.max(0,hp-n);flashUntil=Date.now()+450;flashColor='#FB7185';
   feed(n>=999?'☄️ METEORO ACERTOU EM CHEIO — GAME OVER!':'💔 −'+n+' de vida ('+label+') → '+Math.round(hp)+'/'+MAX_HP);
-  if(hp<=25&&hp>0)snakeSay('Ai… tô fraquinha, gente. Heróis, me ajudem, por favor! 💔',2);
+  if(hp<=25&&hp>0&&!nearDeathWarned){nearDeathWarned=true;
+    banner('💔 A COBRA TÁ QUASE MORRENDO! Heróis, GG/Capivara AGORA!',true);
+    feed('💔 Vida crítica ('+Math.round(hp)+'/'+MAX_HP+') — um presente de herói salva a rodada!');
+    musicMood('tensao',8000);cameraEvent('close');
+    snakeSay('Ai… tô quase morrendo, gente! Heróis, manda um GG ou uma Capivara pra me salvar! 💔',2);}
+  if(hp>40)nearDeathWarned=false;
   updateHud();if(hp<=0)gameOver(user,5,n>=999?'meteoro da Chuva de estrelas acertou':'vida zerou');return n;}
 function gameOver(user,pts=5,reason='vida zerou'){
   if(roundOver)return;roundOver=true;const champ=awardRoundPoints(false,pts);deadUntil=Date.now()+6000;
@@ -323,15 +336,15 @@ function gameOver(user,pts=5,reason='vida zerou'){
   musicMood('tensao',6000);cameraEvent('close');updateHud();
   if(champ===false)setTimeout(()=>celebrateMatch(false),1300);
   setTimeout(()=>newRound(false),champ===false?8200:6000);}
-function newRound(heroWin){
+function newRound(heroWin,neutral){
   roundId++;roundOver=false;deadUntil=0;heroScore=0;villScore=0;battleEnds=Date.now()+180000;
   const matchReset=matchResetPending;matchResetPending=false;
   if(matchReset){heroRounds=0;villRounds=0;}
   const go=document.getElementById('gameOver');if(go)go.classList.remove('show');
   reset();battleAdd(true,0);
-  banner(matchReset?'⚔️ NOVA PARTIDA! Primeiro a 25 vence!':heroWin?'🏆 Nova rodada! HERÓIS '+heroRounds+' x '+villRounds+' VILÕES':'🐍 Ela reviveu! HERÓIS '+heroRounds+' x '+villRounds+' VILÕES');
+  banner(matchReset?'⚔️ NOVA PARTIDA! Primeiro a 25 vence!':neutral?'⚔️ Nova rodada! GG ajuda, Rosa atrapalha':heroWin?'🏆 Nova rodada! HERÓIS '+heroRounds+' x '+villRounds+' VILÕES':'🐍 Ela reviveu! HERÓIS '+heroRounds+' x '+villRounds+' VILÕES');
   feed('🔄 '+(matchReset?'Nova partida: placar zerado, primeiro a 25 vence!':'Nova rodada: vida cheia e barra de vitória zerada.')+' HERÓIS '+heroRounds+' x '+villRounds+' VILÕES');
-  snakeSay(heroWin?'Nova rodada, heróis! Encham minha barra de novo, tá? 🏆':'Voltei! Vida cheia. Heróis, dessa vez me protejam, tá? 🐍',2);
+  snakeSay(neutral?'Nova rodada! Quem manda o primeiro presente: GG ou Rosa? ⚔️':heroWin?'Nova rodada, heróis! Encham minha barra de novo, tá? 🏆':'Voltei! Vida cheia. Heróis, dessa vez me protejam, tá? 🐍',2);
   confettiBurst(50);audienceWave();updateHud();}
 
 /* Perigos físicos: penalidade de caminho (ela tenta desviar) + teste de toque */
@@ -503,7 +516,7 @@ function move(){
   const ev=immortalStep(state,requested);
   snake=state.snake;dir=state.dir;nextDir=dir;growPending=state.growPending;shield=state.shield;
   score=Math.max(0,score+ev.pointsDelta);
-  if(ev.ate){healSnake(1,2);burst(snake[0],'#D946EF');dust(snake[0],14);beep(660,.08);placeFood();fruitsEaten++;
+  if(ev.ate){healSnake(1,0); /* fruta comum: +1 de vida, ZERO na barra — barra só com gente */burst(snake[0],'#D946EF');dust(snake[0],14);beep(660,.08);placeFood();fruitsEaten++;
     if(fruitsEaten%9===0)snakeSay(pick(['Nhac! Mais uma fruta 🍎','Delícia! Tô crescendo 🐍','Essa fruta tava perfeita ✨']),0);}
   if(ev.ateGolden){healSnake(5,6);golden=null;burst(snake[0],'#FACC15',26);beep(990,.15);banner('⭐ Fruta dourada! +50');
     snakeSay('FRUTA DOURADA! +50, que delícia ⭐🐍',2);}
@@ -1854,8 +1867,28 @@ function resolveGift(data){
   return{label:hit?hit[1]:(data.gift||data.giftName||'Presente'),emoji:hit?hit[3]:'🎁',coins};}
 const VILLAINS=new Set(['Rosa','TikTok','Piscadinha','Rosquinha','Bola de Futebol','Chapéu e Bigode','Boné','Câmera lenta','Confete','Pistola de dinheiro','Chuva de estrelas','Leão']);
 function battleAdd(hero,pts){if(hero)heroScore+=pts;else villScore+=pts;updateHud();}
-setInterval(()=>{if(roundOver||Date.now()<battleEnds)return;
-  heroVictory(3,'sobreviveu os 3 minutos com '+Math.round(hp)+' de vida',true);},1000);
+function noPointsRound(){if(roundOver)return;roundOver=true;
+  banner('⏱️ Rodada sem interação — ninguém pontuou');
+  feed('⏱️ Tempo acabou sem nenhuma interação real: placar não mexe. Manda um GG ou uma Rosa na próxima!');
+  snakeSay('Ninguém mandou nada nessa rodada… placar parado. Quem começa a próxima: GG ou Rosa? 🐍',2);
+  updateHud();setTimeout(()=>newRound(false,true),3500);}
+setInterval(()=>{if(roundOver)return;const left=battleEnds-Date.now();
+  if(left<=30000&&left>10000&&!warned30){warned30=true;
+    banner('⏱️ ÚLTIMOS 30 SEGUNDOS da rodada!');
+    snakeSay('Últimos trinta segundos! Heróis, segura minha vida! Vilões, é agora ou nunca! ⏱️',2);}
+  if(left<=10000&&left>0&&!warned10){warned10=true;beep(880,.18);
+    banner('⏱️ 10 SEGUNDOS! Decisão da rodada!',true);
+    snakeSay('Dez segundos! Manda presente agora que decide! ⏱️🔥',2);}
+  if(left>0)return;
+  if(roundInteracted)heroVictory(1,'sobreviveu os 3 minutos com '+Math.round(hp)+' de vida',true);
+  else noPointsRound();},1000);
+/* retenção: sem presente há 45s, ela convida pelo nome da ação (voz = prioridade 2) */
+setInterval(()=>{if(roundOver||document.hidden)return;const now=Date.now();
+  if(now-lastGiftAt>=45000&&now-lastInviteAt>=45000){lastInviteAt=now;
+    snakeSay(pick(['Manda um GG que eu cresço, gente! Ou uma Rosa se você for vilão… 🎮🌹',
+      'Quem tá aí, fala um oi no chat! E quem é herói, manda um GG pra me ajudar 🐍💜',
+      'Tô esperando o primeiro presente da rodada… GG ajuda, Rosa atrapalha. De que lado você tá? ⚔️']),2);
+    banner('🎮 GG ajuda • 🌹 Rosa atrapalha — escolhe seu lado!');}},5000);
 function focusViewer(user,heart){
   const v=typeof viewers!=='undefined'?viewers.find(x=>x.user===user):null;
   if(v){focusSlot=v.slot;focusUntil=Date.now()+3200;v.cheer=2.5;v.cheerAt=Date.now();v.until=Date.now()+30000;
@@ -1866,7 +1899,7 @@ function focusViewer(user,heart){
   banner((heart?'💗 HEART ME':'➕ NOVO SEGUIDOR')+' @'+user+'! 🎉',true);
   musicMood('festa',9000);confettiBurst(48);audienceWave();
   for(let i=0;i<4;i++)setTimeout(()=>giftFx(pick(['💗','🎉','✨','❤️'])),i*300);}
-function applyGift(user,data){
+function applyGift(user,data){markInteraction(true);
   const{label,emoji,coins}=resolveGift(data),now=Date.now(),rid=roundId;
   const art=GIFT_FEM.has(label)?'pela':'pelo',de=deNome(user);
   const hero=!VILLAINS.has(label);
@@ -2003,7 +2036,7 @@ const LiveEvents={
   emit(type,data={}){
     const user=data.user||'espectador';
     if(type!=='like'||(data.count||1)>=10)spawnViewer(user,data.avatar||data.profilePictureUrl||data.avatarUrl,type==='gift'?2:(type==='follow'||type==='share')?1.5:1);
-    if(type==='chat'){
+    if(type==='chat'){markInteraction(false);
       const raw=(data.text||'').trim();
       if(moderated(raw)){feed('🛡️ Mensagem de @'+user+' ignorada pela moderação');return;}
       const cmd=normalize(raw).replace(/^!/,'');
@@ -2022,7 +2055,7 @@ const LiveEvents={
       else if(raw&&canReply){lastReplyByUser.set(user,now);addPoints(user,2);
         feed('💬 @'+user+': '+raw.slice(0,60));
         snakeSay(snakeBrainReply(user,raw),1);}}
-    else if(type==='like'){
+    else if(type==='like'){markInteraction(false);
       const n=data.count||1;totalLikes+=n;energy+=n*0.6;addPoints(user,Math.max(1,Math.round(n/10)));
       while(totalLikes>=nextLikeMilestone){const mile=nextLikeMilestone;nextLikeMilestone+=100;
         healSnake(5,3);golden=golden||freeCell();addPoints(user,20);
@@ -2036,9 +2069,9 @@ const LiveEvents={
         snakeSay(`Obrigada pelos likes, ${prettyName(user)}! Minha energia tá subindo ❤️⚡`,1);}
       updateHud();}
     else if(type==='gift'){applyGift(user,data);}
-    else if(type==='follow'){healSnake(5,3);addPoints(user,10);battleAdd(true,15);feed('➕ @'+user+' virou seguidor');beep(700,.12);focusViewer(user,false);
+    else if(type==='follow'){markInteraction(false);healSnake(5,3);addPoints(user,10);battleAdd(true,15);feed('➕ @'+user+' virou seguidor');beep(700,.12);focusViewer(user,false);
       snakeSay(pick([`${bemVindo(user)}, ${prettyName(user)}! Agora você é da família 🐍💜`,`${prettyName(user)} seguiu! Obrigada, fica comigo ✨`]),2);}
-    else if(type==='share'){healSnake(4,2);golden=golden||freeCell();addPoints(user,15);banner('↗️ @'+user+' compartilhou: fruta bônus!');feed('↗️ @'+user+' compartilhou a live');beep(920,.15);
+    else if(type==='share'){markInteraction(false);healSnake(4,2);golden=golden||freeCell();addPoints(user,15);banner('↗️ @'+user+' compartilhou: fruta bônus!');feed('↗️ @'+user+' compartilhou a live');beep(920,.15);
       snakeSay(`Obrigada por compartilhar, ${prettyName(user)}! Fruta bônus pra mim ↗️⭐`,2);}
     else if(type==='member'){addPoints(user,1);feed('👋 @'+user+' entrou na live');
       if(Date.now()-lastMemberWelcomeAt>30000){lastMemberWelcomeAt=Date.now();
@@ -2072,7 +2105,7 @@ function demoLoop(){
   if(!demo)return;
   const user=DEMO_NAMES[Math.floor(Math.random()*DEMO_NAMES.length)];
   const [type,make]=DEMO_ACTIONS[Math.floor(Math.random()*DEMO_ACTIONS.length)];
-  LiveEvents.emit(type,Object.assign({user},make()));
+  eventOrigin='demo';LiveEvents.emit(type,Object.assign({user},make()));eventOrigin='real';
   demoTimer=setTimeout(demoLoop,1800+Math.random()*3200);}
 
 const $=id=>document.getElementById(id);
@@ -2110,11 +2143,11 @@ document.addEventListener('fullscreenchange',()=>{
 glEl.addEventListener('pointerdown',showTransient);
 glEl.addEventListener('dblclick',()=>{document.body.classList.contains('fs')?exitFull():enterFull();});
 document.querySelectorAll('#testPanel button').forEach(b=>b.onclick=()=>{
-  const [kind,arg]=b.dataset.ev.split(':');const user='voce.teste';
+  const [kind,arg]=b.dataset.ev.split(':');const user='voce.teste';eventOrigin='test';
   if(kind==='chat')LiveEvents.emit('chat',{user,text:arg});
   else if(kind==='gift')LiveEvents.emit('gift',{user,gift:arg});
   else if(kind==='like')LiveEvents.emit('like',{user,count:25});
-  else LiveEvents.emit(kind,{user});});
+  else LiveEvents.emit(kind,{user});eventOrigin='real';});
 
 /* ===== Ponte TikTok Live real (server/server.js) =====
    Conecta em ws://localhost:8080 e reconecta sozinho.
@@ -2124,6 +2157,13 @@ function setTikTokStatus(txt,cls){const el=$('tiktokStatus');el.textContent=txt;
 function setDemo(on){demo=on;const b=$('btnDemo');
   b.textContent='🎭 Demo: '+(demo?'ON':'OFF');b.classList.toggle('on',demo);
   clearTimeout(demoTimer);if(demo){seedDemoAudience();demoLoop();}else clearDemoAudience();}
+function startRealLive(){ /* demo NÃO infla a live real: placar e barras começam do zero */
+  heroRounds=0;villRounds=0;heroScore=0;villScore=0;totalLikes=0;energy=0;nextLikeMilestone=100;
+  ranking.clear();document.getElementById('rankList').innerHTML='<li><span>Aguardando a galera…</span></li>';
+  roundId++;roundOver=false;deadUntil=0;matchResetPending=false;battleEnds=Date.now()+180000;
+  const go=document.getElementById('gameOver');if(go)go.classList.remove('show');
+  reset();lastGiftAt=Date.now();lastInviteAt=0;updateHud();
+  feed('🎵 Live real: placar zerado (0 x 0) — só ponto de gente de verdade conta agora!');}
 function connectBridge(){
   let ws;
   try{ws=new WebSocket('ws://localhost:8080');}catch(e){setTimeout(connectBridge,3000);return;}
@@ -2134,6 +2174,7 @@ function connectBridge(){
       if(msg.state==='connected'){
         if(!tiktokReal){tiktokReal=true;
           if(demo)setDemo(false); /* live real: demo desliga sozinho */
+          startRealLive();
           feed('🎵 TikTok conectado em '+user+' — eventos reais!');
           banner('🎵 LIVE REAL conectada '+user);
           snakeSay('Live real conectada! Agora é vocês de verdade, galera 🐍🎵',2);}
@@ -2143,8 +2184,8 @@ function connectBridge(){
           feed('🎵 Live pausou — demo voltou pra não parar o jogo');}
         setTikTokStatus('🎵 TikTok: aguardando live '+user,'wait');}
       return;}
-    if(['chat','gift','like','follow','share','member'].includes(msg.type))
-      LiveEvents.emit(msg.type,msg);};
+    if(['chat','gift','like','follow','share','member'].includes(msg.type)){
+      eventOrigin='real';LiveEvents.emit(msg.type,msg);}};
   ws.onclose=()=>{
     if(tiktokReal){tiktokReal=false;if(!demo)setDemo(true);
       feed('🎵 Ponte TikTok caiu — demo assumiu, jogo não para');}
@@ -2156,7 +2197,7 @@ connectBridge();
 init3D();reset();prevSnake=snake.map(c=>({...c}));requestAnimationFrame(tick);seedDemoAudience();demoLoop();setInterval(updateHud,1000);
 ambientLoop();
 setTimeout(()=>snakeSay('Oi, gente! Eu sou a Snake. Heróis enchem minha barra de vitória, vilões tentam zerar minha vida. De que lado você tá? 🐍🏆',2),1200);
-feed('⚔️ HERÓIS x VILÕES: Galáxia/barra cheia = heróis +5; vida zero/Chuva que acerta = vilões +5; tempo = heróis +3. Primeiro a 25 vence a partida!');
+feed('⚔️ HERÓIS x VILÕES: Galáxia/barra cheia = heróis +5; vida zero/Chuva que acerta = vilões +5; tempo = heróis +1 só se alguém interagir. Primeiro a 25!');
 setTimeout(()=>banner('⚔️ Heróis curam, vilões machucam! Protejam a Snake!'),600);
 </script>
 </body>
