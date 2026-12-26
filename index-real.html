@@ -147,24 +147,24 @@
       <button id="btnLegendToggle" title="Mostrar ou esconder a legenda">+</button>
       <div class="cols">
         <div class="col"><h4>😇 HERÓIS</h4><div class="row">
-        <span class="chip hero">🎮 GG 1🪙 = <b>fruta dourada + cura 3</b></span>
-        <span class="chip hero">🫰 Coração dedos 5🪙 = <b>escudo + cura 5</b></span>
-        <span class="chip hero">🦖 Mini Dino 30🪙 = <b>cresce +3, cura 8</b></span>
-        <span class="chip hero">🕊️ Garça 99🪙 = <b>chuva leve + cura 12</b></span>
-        <span class="chip hero">🫶 Coração mãos 100🪙 = <b>turbo + cura 15</b></span>
-        <span class="chip hero">🦢 Cisne 699🪙 = <b>limpa + cura 30</b></span>
-        <span class="chip hero">🌌 Galáxia 1000🪙 = <b>festa + cura 50</b></span>
-        <span class="chip hero">💗 Heart Me / Seguir = <b>festa + câmera em você</b></span>
+        <span class="chip hero">🎮 GG = <b>fruta dourada</b></span>
+        <span class="chip hero">🫰 Coração dedos = <b>escudo</b></span>
+        <span class="chip hero">🦖 Dino = <b>cresce + cura</b></span>
+        <span class="chip hero">🕊️ Garça = <b>chuva de frutas</b></span>
+        <span class="chip hero">🫶 Coração mãos = <b>turbo + cura</b></span>
+        <span class="chip hero">🦢 Cisne = <b>limpa perigos + cura</b></span>
+        <span class="chip hero">🌌 Galáxia = <b>festa + cura</b></span>
+        <span class="chip hero">💗 Heart Me = <b>câmera em você</b></span>
         </div></div>
-        <div class="col"><h4>😈 VILÕES</h4><div class="row">
-        <span class="chip vill">🌹 Rosa 1🪙 = <b>espinhos, −4 de vida</b></span>
-        <span class="chip vill">🎵 TikTok 1🪙 = <b>distração, −3 de vida</b></span>
-        <span class="chip vill">🍩 Rosquinha 30🪙 = <b>bomba, −12 de vida</b></span>
-        <span class="chip vill">🧢 Boné 99🪙 = <b>nuvem, −10 de vida</b></span>
-        <span class="chip vill">🎉 Confete 100🪙 = <b>bagunça, −8 de vida</b></span>
-        <span class="chip vill">💸 Pistola dinheiro 500🪙 = <b>bombas, −25 de vida</b></span>
-        <span class="chip vill">🦁 Leão = <b>vilão máximo, −60 de vida</b></span>
-        <span class="chip">❤️ Likes = <b>energia → turbo</b></span>
+        <div class="col"><h4>😈 VILÕES — ela desvia!</h4><div class="row">
+        <span class="chip vill">🌹 Rosa = <b>espinhos na arena</b></span>
+        <span class="chip vill">🎵 TikTok = <b>distração: ela dança</b></span>
+        <span class="chip vill">🍩 Rosquinha = <b>bomba em 3s</b></span>
+        <span class="chip vill">🧢 Boné = <b>nuvem escura</b></span>
+        <span class="chip vill">🎉 Confete = <b>tempestade lenta</b></span>
+        <span class="chip vill">💸 Pistola = <b>chuva de 5 bombas</b></span>
+        <span class="chip vill">🦁 Leão = <b>bomba gigante</b></span>
+        <span class="chip">⚠️ Encostar/explosão = <b>machuca. Escudo bloqueia</b></span>
         </div></div>
       </div>
     </div>
@@ -195,7 +195,7 @@
     <button data-ev="gift:Donut">🍩 Donut 30</button>
     <button data-ev="gift:Confete">🎉 Confete 100</button>
     <button data-ev="gift:Galáxia">🌌 Galáxia 1000</button>
-    <button data-ev="gift:Leão">🦁 Leão</button>
+    <button data-ev="gift:Leão">🦁 Leão</button><button data-ev="gift:Boné">🧢 Boné 99</button><button data-ev="gift:Pistola de dinheiro">💸 Pistola 500</button><button data-ev="gift:Cisne">🦢 Cisne 699</button><button data-ev="gift:Garça de papel">🕊️ Garça 99</button>
     <button data-ev="follow">➕ Seguidor</button>
     <button data-ev="share">↗️ Compartilhar</button>
   </div>
@@ -203,7 +203,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>
 <script>
 'use strict';
-/* SNAKE LIVE — TikTok Live interativo. HERÓIS x VILÕES: vilão tira vida, herói cura; HP zero = game over e revive.
+/* SNAKE LIVE — TikTok Live interativo. HERÓIS x VILÕES: vilão joga perigo físico na arena (ela desvia; encostar/explosão machuca), herói ajuda/cura; HP zero = game over e revive.
    Tudo passa por LiveEvents.emit(). Pra conectar de verdade,
    um servidor Node com TikTok-Live-Connector recebe os eventos
    da live e repassa pra cá via WebSocket. Veja o README. */
@@ -215,18 +215,21 @@ let shield=0,turboUntil=0,energy=0,totalLikes=0,growPending=0,goldenUntil=0,part
 let aliveSince=Date.now(),escapes=0,ghostUntil=0;
 let heroScore=0,villScore=0,battleEnds=Date.now()+180000,hp=100,MAX_HP=100,heroRounds=0,villRounds=0,deadUntil=0,roundOver=false,slowUntil=0,danceUntil=0,darkUntil=0,focusUntil=0,focusSlot=null,spotLight=null,spotRing=null;
 let demo=true,sound=false,waveUntil=0;
+let hazards=[],extraFruits=[]; /* perigos físicos dos vilões + frutas da chuva */
 const ranking=new Map();
 
 function reset(){ /* só no carregamento — depois disso ela NUNCA morre nem reseta */
   const N=IMM_CYCLE.length,i=IMM_INDEX.get('9,7'); /* fora do poço */
   snake=[0,1,2].map(k=>({...IMM_CYCLE[(i-k+N)%N]}));
   dir={x:snake[0].x-snake[1].x,y:snake[0].y-snake[1].y};nextDir=dir;
-  score=0;growPending=0;golden=null;shield=0;escapes=0;aliveSince=Date.now();hp=MAX_HP;deadUntil=0;roundOver=false;
+  score=0;growPending=0;golden=null;shield=0;escapes=0;aliveSince=Date.now();hp=MAX_HP;deadUntil=0;roundOver=false;clearHazards();extraFruits=[];
   placeFood();updateHud();}
 function freeCell(){
   const taken=new Set(snake.map(c=>c.x+','+c.y));
   if(food)taken.add(food.x+','+food.y);
   if(golden)taken.add(golden.x+','+golden.y);
+  hazards.forEach(h=>taken.add(h.cell.x+','+h.cell.y));
+  extraFruits.forEach(f=>taken.add(f.x+','+f.y));
   const free=[];
   for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++)if(!taken.has(x+','+y)&&!isWellCell({x,y}))free.push({x,y});
   return free.length?free[Math.floor(Math.random()*free.length)]:null;}
@@ -269,6 +272,14 @@ function newRound(heroWin){
   snakeSay(heroWin?'Sobrevivi! Os heróis venceram, obrigada! Nova rodada, gente! 😇':'Voltei! Vida cheia. Heróis, dessa vez me protejam, tá? 🐍',2);
   confettiBurst(50);audienceWave();updateHud();}
 
+/* Perigos físicos: penalidade de caminho (ela tenta desviar) + teste de toque */
+function hazardPenalty(cell,list){
+  let pen=0;for(const h of (list||[])){
+    const d=Math.hypot(cell.x-h.cell.x,cell.y-h.cell.y);
+    if(d<=h.radius+.5)pen+=60;else if(d<=h.radius+1.5)pen+=12;else if(d<=h.radius+2.5)pen+=3;}
+  return pen;}
+function hazardHit(snakeCells,h){
+  return snakeCells.some(c=>Math.hypot(c.x-h.cell.x,c.y-h.cell.y)<=h.radius);}
 /* IMMORTAL-AI-START
    MODO IMORTAL — garantia matemática, não sorte:
    1) Existe um CICLO HAMILTONIANO que passa por todas as casas do tabuleiro.
@@ -364,6 +375,9 @@ function immPilotDir(state){
     target=cycleDist(head,state.golden)<cycleDist(head,state.food)?state.golden:state.food;
   let cands=immSafeMoves(state);
   if(!cands.length)return null;
+  if(state.hazards&&state.hazards.length){ /* desvio primeiro: só entra no perigo se não houver rota segura */
+    const pens=cands.map(c=>hazardPenalty(c.cell,state.hazards)),minPen=Math.min(...pens);
+    if(Math.max(...pens)>minPen)cands=cands.filter((c,i)=>pens[i]<=minPen+3);}
   if(target){
     const dTarget=cycleDist(head,target);
     const noSkip=cands.filter(c=>c.jump<=dTarget);
@@ -374,8 +388,8 @@ function immPilotDir(state){
     for(let x=WELL_BLOCK.x0;x<=WELL_BLOCK.x1;x++)for(let y=WELL_BLOCK.y0;y<=WELL_BLOCK.y1;y++)blocked.add(x+','+y);
     const dist=immBfsDistances(target,blocked);
     cands.sort((a,b)=>{
-      const da=dist.has(immKey(a.cell))?dist.get(immKey(a.cell)):999+Math.abs(a.cell.x-target.x)+Math.abs(a.cell.y-target.y);
-      const db=dist.has(immKey(b.cell))?dist.get(immKey(b.cell)):999+Math.abs(b.cell.x-target.x)+Math.abs(b.cell.y-target.y);
+      const da=(dist.has(immKey(a.cell))?dist.get(immKey(a.cell)):999+Math.abs(a.cell.x-target.x)+Math.abs(a.cell.y-target.y))+hazardPenalty(a.cell,state.hazards);
+      const db=(dist.has(immKey(b.cell))?dist.get(immKey(b.cell)):999+Math.abs(b.cell.x-target.x)+Math.abs(b.cell.y-target.y))+hazardPenalty(b.cell,state.hazards);
       return da-db||b.jump-a.jump;});}
   return cands[0].dir;}
 function immShrink(state,factor){
@@ -423,7 +437,7 @@ let prevDirKey='';
 function move(){
   if(roundOver||Date.now()<deadUntil)return;
   const requested=null; /* ninguém controla a direção */
-  const state={snake,dir,food,golden,growPending,shield};
+  const state={snake,dir,food,golden,growPending,shield,hazards};
   const ev=immortalStep(state,requested);
   snake=state.snake;dir=state.dir;nextDir=dir;growPending=state.growPending;shield=state.shield;
   score=Math.max(0,score+ev.pointsDelta);
@@ -436,6 +450,9 @@ function move(){
     feed('👻 Encurralada? Modo fantasma/shrink — ela escapa do próprio corpo (fuga nº '+escapes+')');
     snakeSay(pick(['Quase me enrolei! Modo fantasma e sigo viva 👻🛡️','Ufa! Escapei do meu próprio corpo de novo 🐍✨']),2);}
   if(ev.shed){snakeSay('Troca de pele! Tô novinha e +100 pontos 🐍✨',2);banner('🐍 Troca de pele! +100 e segue o jogo');feed('🐍 Tamanho máximo: troca de pele, +100 pontos');burst(snake[0],'#FACC15',30);beep(880,.25);}
+  const ei=extraFruits.findIndex(f=>f.x===snake[0].x&&f.y===snake[0].y);
+  if(ei>=0){extraFruits.splice(ei,1);healSnake(2);score+=15;growPending+=1;burst(snake[0],'#FACC15',18);beep(820,.1);feed('🍎 Fruta da chuva comida! +15');}
+  updateHazards();
   const dk=dir.x+','+dir.y;
   if(prevDirKey&&dk!==prevDirKey)dust(snake[Math.min(snake.length-1,2)],8); /* poeira na curva */
   prevDirKey=dk;
@@ -515,6 +532,116 @@ function dust(p,n=10){ /* poeira de terra: lenta, cresce e some */
     m.mesh.visible=true;
     m.vel.set((Math.random()-.5)*1.6,.5+Math.random()*.9,(Math.random()-.5)*1.6);
     m.life=1;m.grav=-.012;m.drag=.94;m.grow=.05;}}
+
+
+/* ===== PERIGOS FÍSICOS DOS VILÕES =====
+   Vilão não tira vida na hora: joga o perigo na arena, ela tenta
+   desviar (penalidade no piloto); encostar ou explosão machuca. */
+function hazardCell(){
+  const head=snake[0],taken=new Set(snake.map(c=>c.x+','+c.y));
+  if(food)taken.add(food.x+','+food.y);if(golden)taken.add(golden.x+','+golden.y);
+  hazards.forEach(h=>taken.add(h.cell.x+','+h.cell.y));
+  const near=[],far=[];
+  for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){
+    const c={x,y};if(taken.has(x+','+y)||isWellCell(c))continue;
+    const d=Math.hypot(x-head.x,y-head.y);
+    if(d>=3&&d<=9)near.push(c);else if(d>9)far.push(c);}
+  const pool=near.length?near:far;
+  return pool.length?pool[Math.floor(Math.random()*pool.length)]:freeCell();}
+function hazardMesh(h){
+  if(!renderer||!scene)return null;
+  const g=new THREE.Group(),w=gridToWorld(h.cell);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(h.radius,.055,8,48),
+    new THREE.MeshBasicMaterial({color:h.kind==='bomb'?0xEF4444:0xF97316,transparent:true,opacity:.95,depthWrite:false}));
+  ring.rotation.x=Math.PI/2;ring.position.y=.07;g.add(ring);g.userData.ring=ring;
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(h.radius,40),
+    new THREE.MeshBasicMaterial({color:0xEF4444,transparent:true,opacity:.16,depthWrite:false}));
+  disc.rotation.x=-Math.PI/2;disc.position.y=.045;g.add(disc);g.userData.disc=disc;
+  const mat=(c,r=.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+  if(h.kind==='thorn'){
+    for(let i=0;i<11;i++){const cone=new THREE.Mesh(new THREE.ConeGeometry(.13,.85,7),mat(i%3?0x2F6B2F:0x5B4423,.85));
+      const a=i/11*Math.PI*2,r=.25+(i%4)*.22;
+      cone.position.set(Math.cos(a)*r,.4,Math.sin(a)*r);cone.rotation.z=(Math.random()-.5)*.5;cone.castShadow=true;g.add(cone);
+      if(i%3===0){const rose=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),mat(0xE11D63,.4));
+        rose.position.set(Math.cos(a)*r,.78,Math.sin(a)*r);g.add(rose);}}}
+  else if(h.kind==='bomb'){
+    const big=h.radius>3,body=new THREE.Mesh(new THREE.SphereGeometry(big?.95:.55,22,16),
+      new THREE.MeshPhysicalMaterial({color:0x1F2430,roughness:.25,clearcoat:.8}));
+    body.position.y=big?.95:.55;body.castShadow=true;g.add(body);g.userData.body=body;
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.3,10),mat(0x8A6D3B,.5));
+    cap.position.y=(big?1.85:1.05);g.add(cap);
+    const spark=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),
+      new THREE.MeshBasicMaterial({color:0xFACC15}));
+    spark.position.set(.18,(big?2.1:1.28),0);g.add(spark);g.userData.spark=spark;
+    if(h.sugar){const donut=new THREE.Mesh(new THREE.TorusGeometry(.42,.2,10,24),mat(0xEC4899,.35));
+      donut.rotation.x=Math.PI/2.3;donut.position.y=.95;g.add(donut);}}
+  else if(h.kind==='cloud'){
+    for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.75-(i%3)*.14,14,10),
+      new THREE.MeshStandardMaterial({color:0x3A4152,roughness:1,transparent:true,opacity:.92}));
+      puff.position.set((i-2.5)*.55,2.1+Math.sin(i*2)*.22,(i%2?.4:-.4));puff.scale.y=.62;g.add(puff);}}
+  else if(h.kind==='confetti'){
+    const cols=[0xEF4444,0xFACC15,0x38BDF8,0xD946EF,0x22C55E];
+    for(let i=0;i<28;i++){const bit=new THREE.Mesh(new THREE.PlaneGeometry(.22,.13),
+      new THREE.MeshBasicMaterial({color:cols[i%5],side:THREE.DoubleSide}));
+      const a=Math.random()*Math.PI*2,r=Math.random()*h.radius*.85;
+      bit.position.set(Math.cos(a)*r,.4+Math.random()*2.2,Math.sin(a)*r);
+      bit.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);g.add(bit);}
+    g.userData.spin=true;}
+  g.position.set(w.x,0,w.z);scene.add(g);return g;}
+function spawnHazard(kind,user,label,opts={}){
+  const cell=opts.cell||hazardCell();if(!cell)return null;
+  const now=Date.now();
+  const h={kind,cell,user,label,radius:opts.radius??1.2,dmg:opts.dmg??6,
+    born:now,expires:now+(opts.life??12000),explodeAt:opts.fuse?now+opts.fuse:0,
+    sugar:!!opts.sugar,nextHit:0,group:null};
+  h.group=hazardMesh(h);hazards.push(h);
+  burst(cell,kind==='bomb'?'#EF4444':'#F97316',16);dust(cell,10);
+  return h;}
+function removeHazard(h){
+  hazards=hazards.filter(x=>x!==h);
+  if(h.group&&scene){scene.remove(h.group);
+    h.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}}
+function clearHazards(){
+  const n=hazards.length;[...hazards].forEach(removeHazard);return n;}
+function explodeHazard(h){
+  burst(h.cell,'#F97316',42);burst(h.cell,'#EF4444',30);dust(h.cell,26);beep(140,.5,'sawtooth');
+  const hit=hazardHit(snake,h);
+  feed('💥 '+(h.sugar?'Bomba de açúcar':h.radius>3?'BOMBA GIGANTE':'Bomba')+' explodiu'+(hit?' e pegou ela!':' — ela desviou!'));
+  if(hit)damageSnake(h.dmg,h.user,'explosão '+h.label);
+  else snakeSay('Ufa! Desviei da explosão, vilões! 💥🐍',1);
+  removeHazard(h);}
+function updateHazards(){
+  if(!snake||!snake.length||roundOver)return;
+  const now=Date.now();
+  for(const h of [...hazards]){
+    if(h.explodeAt&&now>=h.explodeAt){explodeHazard(h);continue;}
+    if(now>=h.expires){feed('✨ O perigo '+h.label+' sumiu da arena');removeHazard(h);continue;}
+    if(h.kind!=='bomb'&&now>=h.nextHit&&hazardHit(snake,h)){
+      h.nextHit=now+1800;
+      if(h.kind==='cloud')darkUntil=Math.max(darkUntil,now+1500);
+      if(h.kind==='confetti')slowUntil=Math.max(slowUntil,now+1800);
+      if(h.kind==='thorn')slowUntil=Math.max(slowUntil,now+1200);
+      damageSnake(h.dmg,h.user,h.label);
+      if(h.kind==='thorn')removeHazard(h);}}}
+setInterval(updateHazards,120);
+const extraFruitGroups=[];
+function renderExtraFruits(t){
+  if(!renderer||!scene)return;
+  while(extraFruitGroups.length<extraFruits.length){
+    const g=makeFruit([0xE11D63,0xF97316,0xA3E635,0x38BDF8][extraFruitGroups.length%4],0xFACC15,false);
+    scene.add(g);extraFruitGroups.push(g);}
+  extraFruitGroups.forEach((g,i)=>{
+    const f=extraFruits[i];g.visible=!!f;if(!f)return;
+    const w=gridToWorld(f),age=Math.min(1,(Date.now()-(f.born||0))/650);
+    g.position.set(w.x,(1-age)*4.5+Math.abs(Math.sin(t*3+i))*.22,w.z);
+    g.rotation.y=t*1.6+i;});
+  for(const h of hazards){if(!h.group)continue;
+    const total=(h.explodeAt||h.expires)-h.born,left=Math.max(0,((h.explodeAt||h.expires)-Date.now())/total);
+    if(h.group.userData.disc)h.group.userData.disc.scale.setScalar(Math.max(.05,left));
+    if(h.group.userData.ring)h.group.userData.ring.material.opacity=.55+Math.abs(Math.sin(t*6))*.45;
+    if(h.group.userData.spark)h.group.userData.spark.scale.setScalar(1+Math.sin(t*18)*.7);
+    if(h.group.userData.body&&h.explodeAt){const s=1+Math.sin(t*(4+(1-left)*14))*.06;h.group.userData.body.scale.setScalar(s);}
+    if(h.group.userData.spin)h.group.rotation.y=t*1.8;}}
 
 /* ===== Efeitos espetaculares dos presentes ===== */
 function floatIcon(emoji){
@@ -1198,7 +1325,7 @@ function render3D(alpha){
       g.userData.glow.scale.set(pulse,pulse,1);
       g.userData.glow.material.opacity=.6+Math.sin(t*5+ph)*.25;}
     const ring=g.getObjectByName('ring');if(ring)ring.rotation.z=t*2.6;};
-  place(appleGroup,food,0);place(goldenGroup,golden,2.1);
+  place(appleGroup,food,0);place(goldenGroup,golden,2.1);renderExtraFruits(t);
   /* partículas de explosão */
   for(const b of burstPool){
     if(b.life<=0){b.mesh.visible=false;continue;}
@@ -1513,7 +1640,7 @@ function snakeBrainReply(user,rawText){
     `Turbooo! Segura, ${name}! 🚀`,
     `Acelerando, ${name}! Você é demais 🚀💨`]);
   if(has('rosa','presente','coroa','foguete','coracao'))return
-    `Presente eu amo, ${name}! Rosa 1 moeda vira fruta dourada, Donut me faz crescer, Galáxia é festa total 🌹🌌`;
+    `Presente eu amo, ${name}! GG vira fruta dourada, Rosa de vilão joga espinhos, Galáxia é festa total 🌹🌌`;
   if(has('tchau','fui','vou sair'))return
     `Tchau, ${name}! Volta logo, vou estar viva te esperando 🐍💜`;
   if(has('obrigad','valeu'))return pick([
@@ -1534,7 +1661,7 @@ const AMBIENT_LINES=[
   'Heróis mandam GG 🎮, vilões mandam Rosa 🌹 — de que lado você tá?',
   'Quem chegou agora, fala um oi pra mim! 🐍💜',
   'Likes enchem minha energia e ativam o turbo ⚡',
-  'Minha vida tá na barra aí em cima, gente. Rosa de vilão tira 4, GG de herói cura 🌹🎮',
+  'Minha vida tá na barra aí em cima, gente. Vilão joga perigo na arena, eu desvio; herói cura 🌹🎮',
   'Digita FRUTA no chat pra trocar minha comidinha de lugar 🍎',
   'Compartilha a live que eu ganho fruta bônus ↗️⭐',
   'Tô de olho nessa fruta… ela não escapa 🐍🍎',
@@ -1605,40 +1732,48 @@ function applyGift(user,data){
     fala=`HEART ME ${de}! Olha você na câmera, obrigada pelo carinho 💗🎉`;focusViewer(user,true);}
   else if(label==='GG'){golden=freeCell();efeito='fruta dourada (herói)';
     fala=`GG ${de}! Bom jogo pra nós, fruta dourada a caminho 🎮⭐`;}
-  else if(label==='Rosa'){slowUntil=now+6000;efeito='espinhos! ela desacelera (vilão)';
-    fala=`Ai, espinhos ${art} Rosa ${de}! Isso machuca, gente… 🌹💔`;
+  else if(label==='Rosa'){spawnHazard('thorn',user,'espinhos da Rosa',{radius:1.15,dmg:7,life:14000});
+    efeito='espinhos na arena — desvia, Snake! (vilão)';
+    fala=`${prettyName(user)} jogou espinhos na arena! Vou desviar, gente… 🌹⚠️`;
     for(let i=0;i<3;i++)setTimeout(()=>giftFx('🌵'),i*250);}
-  else if(label==='TikTok'){danceUntil=now+2200;efeito='distração: ela para e dança (vilão)';
+  else if(label==='TikTok'){danceUntil=now+2200;efeito='distração: ela para e dança, sem dano (vilão)';
     fala=`Opa, musiquinha ${de}! Não resisti, vou dançar um pouquinho 🎵💃`;
     for(let i=0;i<3;i++)setTimeout(()=>giftFx('🎵'),i*400);}
   else if(label==='Mini Dino'){growPending+=3;score+=30;efeito='cresce +3 (herói)';
     fala=`Um Mini Dino ${de}! Cresci +3, obrigada 🦖🐍`;}
-  else if(label==='Donut'||label==='Rosquinha'){placeFood();golden=null;efeito='bomba de açúcar: frutas trocam de lugar (vilão)';
-    fala=`Bomba de açúcar ${de}! Minhas frutas sumiram e trocaram de lugar 🍩💥`;giftFx('💥');}
-  else if(label==='Garça de papel'){golden=freeCell();placeFood();growPending+=2;score+=40;efeito='chuva leve de frutas (herói)';
-    fala=`Obrigada ${art} Garça ${de}! Chuva leve de frutas pra mim 🕊️🍎`;}
-  else if(label==='Boné'){darkUntil=now+7000;efeito='nuvem escura sobre a arena (vilão)';
-    fala=`Escureceu tudo ${de}! Nuvem de vilão… sigo no escuro mesmo 🧢☁️`;giftFx('☁️');}
-  else if(label==='Confete'){efeito='bagunça visual (vilão)';
-    fala=`Que bagunça, ${prettyName(user)}! Confete pra todo lado 🎉😵`;
+  else if(label==='Donut'||label==='Rosquinha'){spawnHazard('bomb',user,'bomba de açúcar',{radius:2.3,dmg:14,fuse:3000,sugar:true});
+    efeito='bomba de açúcar na arena, explode em 3s! (vilão)';
+    fala=`Bomba de açúcar ${de}! Sai daí, Snake… eu mesma! Explode em três segundos 🍩💣`;giftFx('💣');}
+  else if(label==='Garça de papel'){for(let i=0;i<5;i++){const c=freeCell();if(c)extraFruits.push({...c,born:Date.now()+i*140});}
+    growPending+=2;score+=40;efeito='chuva de frutas na arena (herói)';
+    fala=`Obrigada ${art} Garça ${de}! Chuva de frutas caindo pra mim 🕊️🍎`;}
+  else if(label==='Boné'){spawnHazard('cloud',user,'nuvem escura',{radius:2.6,dmg:6,life:9000});
+    efeito='nuvem escura na arena — evita passar nela (vilão)';
+    fala=`Nuvem escura ${de}! Vou contornar, não quero passar aí dentro 🧢☁️`;giftFx('☁️');}
+  else if(label==='Confete'){spawnHazard('confetti',user,'tempestade de confete',{radius:2.6,dmg:5,life:9000});
+    efeito='tempestade de confete que desacelera (vilão)';
+    fala=`Tempestade de confete, ${prettyName(user)}! Se eu entrar aí, fico lenta 🎉😵`;
     for(let i=0;i<6;i++)setTimeout(()=>giftFx(pick(['🎉','✨','🎊'])),i*220);}
   else if(label==='Coração com as mãos'){turboUntil=now+8000;golden=freeCell();score+=50;efeito='turbo + fruta dourada (herói)';
     fala=`Obrigada ${art} Coração ${de}! Turbooo 🫶🚀`;}
   else if(label==='Coração com os dedos'){shield++;efeito='escudo (herói)';
     fala=`Obrigada ${art} Coraçãozinho ${de}! Ganhei um escudo 🫰🛡️`;}
-  else if(label==='Pistola de dinheiro'){efeito='chuva de bombas que ela desvia (vilão)';
-    fala=`Chuva de bombas ${de}! Ai, isso dói muito! Heróis, socorro! 💸💣`;
+  else if(label==='Pistola de dinheiro'){for(let i=0;i<5;i++)setTimeout(()=>spawnHazard('bomb',user,'bomba da Pistola',{radius:1.9,dmg:9,fuse:2800}),i*450);
+    efeito='chuva de 5 bombas na arena! (vilão)';
+    fala=`Chuva de bombas ${de}! Cinco bombas, gente… heróis, um escudo, por favor! 💸💣`;
     for(let i=0;i<7;i++)setTimeout(()=>giftFx('💣'),i*300);}
-  else if(label==='Cisne'){slowUntil=0;darkUntil=0;danceUntil=0;golden=freeCell();placeFood();growPending+=5;score+=80;
-    efeito='limpa os vilões + chuva de frutas (herói)';
-    fala=`O Cisne ${de} limpou a bagunça dos vilões! Obrigada 🦢✨`;}
-  else if(label==='Leão'||coins>=29999){ /* vilão máximo: evento, mas NUNCA mata */
-    darkUntil=now+10000;slowUntil=now+8000;partyUntil=now+15000;pts=300;
-    efeito='VILÃO MÁXIMO: rugido, nuvem escura e espinhos';
-    fala=`O LEÃO ${de} RUGIU!!! Ai, que dor! Minha vida despencou, heróis, me salvem! 🦁💔`;
+  else if(label==='Cisne'){const cleared=clearHazards();slowUntil=0;darkUntil=0;danceUntil=0;golden=freeCell();growPending+=5;score+=80;
+    efeito='limpou '+cleared+' perigo(s) da arena + cura (herói)';
+    fala=`O Cisne ${de} limpou todos os perigos da arena! Obrigada 🦢✨`;}
+  else if(label==='Leão'||coins>=29999){ /* vilão máximo: bomba gigante física */
+    darkUntil=now+5000;partyUntil=now+15000;pts=300;
+    spawnHazard('bomb',user,'bomba gigante do Leão',{radius:3.4,dmg:40,fuse:3500});
+    banner('🦁 O LEÃO RUGIU! BOMBA GIGANTE NA ARENA!',true);beep(90,.8,'sawtooth');
+    efeito='VILÃO MÁXIMO: rugido + bomba gigante, explode em 3,5s';
+    fala=`O LEÃO ${de} RUGIU E JOGOU UMA BOMBA GIGANTE! Corre, Snake… sou eu! Heróis, escudo, por favor! 🦁💣`;
     for(let i=0;i<5;i++)setTimeout(()=>giftFx(pick(['🦁','💥','☁️','🌵'])),i*350);}
   else if(coins>=1000){partyUntil=now+18000;turboUntil=now+8000;growPending+=10;shield++;golden=freeCell();score+=200;
-    efeito='FESTA TOTAL: céu estrelado, +10 e escudo (herói)';
+    efeito='FESTA TOTAL: fruta dourada, +10, escudo e cura (herói)';
     fala=`Obrigada ${art} ${label} ${de}! Festa total, cresci +10 ${emoji}🌌`;
     for(let i=0;i<3;i++)setTimeout(()=>giftFx(pick(['🎆','✨',emoji])),i*300);}
   else if(coins>=500){golden=freeCell();placeFood();growPending+=5;score+=80;
@@ -1651,10 +1786,8 @@ function applyGift(user,data){
     fala=`Obrigada ${art} ${label} ${de}! Ganhei um escudo ${emoji}🛡️`;}
   else{golden=freeCell();efeito='fruta dourada (herói)';
     fala=`Obrigada ${art} ${label} ${de}! Fruta dourada a caminho ${emoji}⭐`;}
-  const DMG={'Rosa':4,'TikTok':3,'Donut':12,'Rosquinha':12,'Boné':10,'Confete':8,'Pistola de dinheiro':25,'Leão':60};
   const HEAL={'Heart Me':10,'GG':3,'Mini Dino':8,'Garça de papel':12,'Coração com as mãos':15,'Coração com os dedos':5,'Cisne':30,'Galáxia':50};
-  if(!hero){const d=DMG[label]||Math.min(40,Math.max(3,Math.round(Math.log10(coins+1)*10)));
-    const dealt=damageSnake(d,user,label);efeito+=' • −'+dealt+' de vida';}
+  if(!hero){efeito+=' • perigo físico na arena';} /* dano só se encostar/explodir */
   else{const h=HEAL[label]||(coins>=1000?50:coins>=500?25:coins>=100?15:coins>=30?8:coins>=5?5:3);
     healSnake(h);efeito+=' • +'+h+' de vida';}
   battleAdd(hero,pts);addPoints(user,pts);giftFx(emoji);
