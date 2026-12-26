@@ -1,0 +1,36 @@
+PLAYLIST DE MÚSICAS DO SNAKE LIVE 🎵
+====================================
+
+Quer música de verdade (com gente cantando) na live?
+É só colocar seus arquivos MP3 nesta pasta "musicas/".
+
+PASSO A PASSO
+1. Copie os arquivos .mp3 pra dentro desta pasta (musicas/).
+   Ex.: musicas/minha-musica.mp3
+2. Abra o arquivo playlist.json e liste os nomes, um por linha,
+   entre aspas e separados por vírgula. Exemplo:
+
+   [
+     "minha-musica.mp3",
+     "outra-musica.mp3"
+   ]
+
+   Se quiser um nome bonito na tela, use assim:
+
+   [
+     {"file": "minha-musica.mp3", "title": "Nome da Música - Cantor"},
+     {"file": "outra-musica.mp3", "title": "Outra Música"}
+   ]
+
+3. Abra o jogo (index-real.html) e aperte ▶️ Música.
+   Use ⏮️ e ⏭️ pra trocar de faixa. Quando uma acaba,
+   a próxima toca sozinha.
+
+OBSERVAÇÕES
+- O nome no playlist.json tem que ser IGUAL ao nome do arquivo,
+  incluindo maiúsculas e espaços.
+- Se a lista estiver vazia ([]) ou a pasta não existir, o jogo
+  usa a música ambiente automática dele mesmo (sem cantor).
+- Use músicas que você tem direito de tocar na sua live.
+  Música famosa pode gerar bloqueio/mudo por direitos autorais
+  no TikTok — prefira músicas livres de direitos ou suas.
