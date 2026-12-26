@@ -137,6 +137,12 @@
   #legendStrip .h{color:#4ADE80}#legendStrip .v{color:#FB7185}#legendStrip .g{color:#FDE68A}
   #giftLegend:not(.min) #legendStrip{margin-bottom:6px}
   body.fs #bottom{bottom:52px}
+  /* feed em tela cheia: compacto, canto inferior esquerdo, acima da faixa de presentes */
+  body.fs #bottom{flex-direction:column-reverse;width:min(58%,280px);gap:5px;align-items:stretch}
+  body.fs #feedBox{display:block!important;flex:0 0 auto;padding:5px 8px;background:rgba(10,10,22,.55);backdrop-filter:blur(3px)}
+  body.fs #feedBox h3{font-size:9.5px;margin-bottom:2px}
+  body.fs #feed{font-size:10.5px;line-height:1.3}
+  body.fs #feed div:nth-child(n+4){display:none}
   #speechBubble{max-width:34%}
 </style>
 </head>
