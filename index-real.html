@@ -122,6 +122,22 @@
   #banner.big{font-size:clamp(17px,5vw,24px);padding:9px 15px;top:15%}
   .confetti{position:absolute;z-index:10;width:6px;height:9px;pointer-events:none;border-radius:2px;opacity:.85;animation:confFall 1.35s ease-in forwards}
   @keyframes confFall{to{transform:translate(var(--dx),32vh) rotate(360deg);opacity:0}}
+
+  /* SUPREME: musica no topo, placar limpo, faixa intuitiva embaixo */
+  #musicBar{left:50%;right:auto;top:6px;transform:translateX(-50%);max-width:97%;z-index:14}
+  #musicLabel{max-width:150px}
+  #battle{top:50px}
+  body.fs #battle{top:50px}
+  #camLabel{top:50px;right:6px}
+  #banner{top:31%}
+  #banner.big{top:31%}
+  #chatCmds{display:none!important}
+  #giftLegend.min{left:6px;right:6px;padding:6px 36px 6px 8px}
+  #legendStrip{display:flex;flex-wrap:wrap;gap:3px 8px;justify-content:center;text-align:center;font-size:clamp(10.5px,2.9vw,12.5px);font-weight:900;line-height:1.35}
+  #legendStrip .h{color:#4ADE80}#legendStrip .v{color:#FB7185}#legendStrip .g{color:#FDE68A}
+  #giftLegend:not(.min) #legendStrip{margin-bottom:6px}
+  body.fs #bottom{bottom:52px}
+  #speechBubble{max-width:34%}
 </style>
 </head>
 <body>
@@ -148,7 +164,7 @@
     <div id="camLabel">🎥 Câmera: Arena inteira</div><div id="chatCmds">💬 fruta • turbo • dança</div>
     <div id="speechBubble"></div><button id="btnExitFull" title="Sair da tela cheia">✕</button>
     <div id="giftLegend" class="min" aria-label="O que cada presente faz">
-      <button id="btnLegendToggle" title="Mostrar ou esconder a legenda">+</button>
+      <button id="btnLegendToggle" title="Mostrar ou esconder a legenda">+</button><div id="legendStrip"><span class="h">🎮 GG ajuda</span><span class="v">🌹 Rosa atrapalha</span><span class="g">🌌 Galáxia +5 heróis</span><span class="v">☄️ Chuva +5 vilões</span><span>💬 fruta • turbo • dança</span></div>
       <div class="cols">
         <div class="col"><h4>😇 HERÓIS — enchem a barra 🏆</h4><div class="row">
         <span class="chip hero">🎮 GG 1 = <b>fruta dourada</b></span>
@@ -1472,9 +1488,9 @@ function render3D(alpha){
      Só um pan leve em direção à cobra; Heart Me enquadra a pessoa de longe. */
   const focusing=Date.now()<focusUntil&&focusSlot;
   const shot=cameraShot(hp,focusing);
-  camPos.lerp(shot.pos,focusing?.035:.025);camera.position.copy(camPos);
+  camPos.lerp(shot.pos,focusing?.055:.03);camera.position.copy(camPos);
   if(!camLook)camLook=shot.look.clone();
-  camLook.lerp(shot.look,focusing?.045:.035);camera.lookAt(camLook);
+  camLook.lerp(shot.look,focusing?.07:.04);camera.lookAt(camLook);
   if(spotRing){spotRing.visible=!!focusing;if(focusing){spotRing.position.set(focusSlot.x,.06,focusSlot.z);spotRing.rotation.z=t*2;}}
   if(spotLight){spotLight.visible=!!focusing;if(focusing){spotLight.position.set(focusSlot.x,9,focusSlot.z+2);spotLight.target.position.set(focusSlot.x,1,focusSlot.z);}}
   /* posição da cabeça na tela p/ balão pequeno acompanhar */
@@ -1602,7 +1618,7 @@ const CAM_SHOTS=['arena','follow','audience'];
 const CAM_NAMES={arena:'Arena inteira',follow:'Seguindo suave',audience:'Plateia'};
 let camShotIdx=0;
 let uiFadeTimer=null;
-function showTransient(){['musicBar','camLabel'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('ui-faded');});clearTimeout(uiFadeTimer);uiFadeTimer=setTimeout(()=>{['musicBar','camLabel'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('ui-faded');});},4000);}
+function showTransient(){['camLabel'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('ui-faded');});clearTimeout(uiFadeTimer);uiFadeTimer=setTimeout(()=>{['camLabel'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('ui-faded');});},4000);}
 function camLabel(){showTransient();const el=document.getElementById('camLabel');
   if(el)el.textContent='🎥 Câmera: '+CAM_NAMES[CAM_SHOTS[camShotIdx]];
   const b=document.getElementById('btnCamera');
@@ -1610,7 +1626,7 @@ function camLabel(){showTransient();const el=document.getElementById('camLabel')
 function cameraEvent(name){/* propositalmente vazio: presente não rouba a câmera do espectador */}
 function cameraShot(hp,focusing){
   if(focusing){ /* Heart Me/seguir: afasta e enquadra a pessoa inteira, sem close */
-    return{pos:V3(focusSlot.x*.22,36,20),look:V3(focusSlot.x*.55,.8,focusSlot.z*.55)};}
+    return{pos:V3(focusSlot.x*.72,13.5,focusSlot.z+ (focusSlot.z>=0?11.5:-11.5)),look:V3(focusSlot.x,1.25,focusSlot.z)};}
   const shot=CAM_SHOTS[camShotIdx];
   if(shot==='follow'){ /* aberta, só acompanha de leve — arena continua visível */
     return{pos:V3(hp.x*.15,36,19),look:V3(hp.x*.25,0,hp.z*.25-1)};}
@@ -1624,9 +1640,13 @@ const feedEl=document.getElementById('feed');
 function feed(txt){if(txt==null||txt==='undefined'||String(txt).includes('undefined'))return;
   const d=document.createElement('div');d.textContent=String(txt);feedEl.prepend(d);
   while(feedEl.children.length>5)feedEl.lastChild.remove();}
-let bannerTimer=null;
-function banner(txt,big){const b=document.getElementById('banner');b.textContent=txt;b.classList.toggle('big',!!big);b.classList.add('show');
-  clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),big?1900:1500);}
+let bannerTimer=null;const bannerQueue=[];let bannerBusy=false;
+function banner(txt,big){if(!txt)return;if(bannerQueue.length>3&&!big)return;bannerQueue.push({txt:String(txt),big:!!big});pumpBanner();}
+function pumpBanner(){if(bannerBusy||!bannerQueue.length)return;bannerBusy=true;
+  const{txt,big}=bannerQueue.shift(),b=document.getElementById('banner');
+  b.textContent=txt;b.classList.toggle('big',big);b.classList.add('show');
+  clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{b.classList.remove('show');
+    setTimeout(()=>{bannerBusy=false;pumpBanner();},180);},big?2100:1500);}
 function addPoints(user,pts){
   if(!user)return;ranking.set(user,(ranking.get(user)||0)+pts);
   const top=[...ranking.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
@@ -1711,7 +1731,7 @@ function positionBubble(){ /* balão acompanha a cabeça */
   if(!bubble.classList.contains('show')||!snake||!snake.length)return;
   const hx=headScreen.x,hy=headScreen.y;
   bubble.style.left=Math.min(76,Math.max(24,hx))+'%';
-  bubble.style.top=Math.min(70,Math.max(34,hy))+'%';
+  bubble.style.top=Math.min(66,Math.max(38,hy-7))+'%';
   bubble.classList.toggle('below',hy<34);}
 /* respostas locais da cobra */
 function snakeBrainReply(user,rawText){
@@ -1832,7 +1852,7 @@ setInterval(()=>{if(roundOver||Date.now()<battleEnds)return;
   heroVictory(3,'sobreviveu os 3 minutos com '+Math.round(hp)+' de vida',true);},1000);
 function focusViewer(user,heart){
   const v=typeof viewers!=='undefined'?viewers.find(x=>x.user===user):null;
-  if(v){focusSlot=v.slot;focusUntil=Date.now()+3800;v.cheer=2.5;v.cheerAt=Date.now();v.until=Date.now()+30000;
+  if(v){focusSlot=v.slot;focusUntil=Date.now()+3200;v.cheer=2.5;v.cheerAt=Date.now();v.until=Date.now()+30000;
     if(renderer&&scene&&!spotRing){spotRing=new THREE.Mesh(new THREE.TorusGeometry(1.5,.09,8,40),
       new THREE.MeshBasicMaterial({color:0xFE2C55,transparent:true,opacity:.9}));
       spotRing.rotation.x=Math.PI/2;scene.add(spotRing);
@@ -1962,6 +1982,7 @@ function applyGift(user,data){
     const w=Math.ceil(h/2);healSnake(h,w);efeito+=' • +'+h+' de vida e +'+w+' na barra 🏆';}
   battleAdd(hero,pts);addPoints(user,pts);giftFx(emoji);
   musicMood(hero?(coins>=100?'festa':'animada'):'tensao',hero?9000:6500);
+  if(coins>=100&&label!=='Heart Me')focusViewer(user,false);
   cameraEvent(hero&&coins>=100?'wide':(!hero?'close':'follow'));
   if(hero&&coins>=30){confettiBurst(coins>=1000?70:36);audienceWave();}
   if(!hero&&coins>=100)confettiBurst(22);
