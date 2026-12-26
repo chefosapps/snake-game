@@ -137,7 +137,7 @@ let demo=true,sound=false;
 const ranking=new Map();
 
 function reset(){ /* só no carregamento — depois disso ela NUNCA morre nem reseta */
-  const N=IMM_CYCLE.length,i=IMM_INDEX.get('9,13');
+  const N=IMM_CYCLE.length,i=IMM_INDEX.get('9,7'); /* fora do poço */
   snake=[0,1,2].map(k=>({...IMM_CYCLE[(i-k+N)%N]}));
   dir={x:snake[0].x-snake[1].x,y:snake[0].y-snake[1].y};nextDir=dir;
   score=0;growPending=0;golden=null;shield=0;escapes=0;aliveSince=Date.now();
@@ -147,7 +147,7 @@ function freeCell(){
   if(food)taken.add(food.x+','+food.y);
   if(golden)taken.add(golden.x+','+golden.y);
   const free=[];
-  for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++)if(!taken.has(x+','+y))free.push({x,y});
+  for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++)if(!taken.has(x+','+y)&&!isWellCell({x,y}))free.push({x,y});
   return free.length?free[Math.floor(Math.random()*free.length)]:null;}
 function placeFood(){food=null;food=freeCell();}
 function updateHud(){
@@ -177,16 +177,55 @@ function updateHud(){
    6) Tamanho máximo com "troca de pele": ao passar do teto, encolhe e ganha
       bônus — o tabuleiro nunca lota. Score e tempo viva nunca resetam. */
 const IMM_COLS=18,IMM_ROWS=26,IMM_MAX_LEN=240;
+/* POÇO SÓLIDO: retângulo central bloqueado (mundo x/z -2.5..2.5).
+   A cobra contorna, nunca atravessa; fruta nunca nasce aqui. */
+const WELL_BLOCK={x0:6,x1:11,y0:10,y1:15};
+function isWellCell(c){return c.x>=WELL_BLOCK.x0&&c.x<=WELL_BLOCK.x1&&c.y>=WELL_BLOCK.y0&&c.y<=WELL_BLOCK.y1;}
 const IMM_DIRS=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
 function immKey(p){return p.x+','+p.y;}
-function buildHamiltonianCycle(cols,rows){
+function rectCycle(x0,y0,x1,y1){ /* ciclo hamiltoniano de retângulo de largura par */
   const cycle=[];
-  for(let x=0;x<cols;x+=2){
-    for(let y=1;y<rows;y++)cycle.push({x,y});
-    for(let y=rows-1;y>=1;y--)cycle.push({x:x+1,y});}
-  for(let x=cols-1;x>=0;x--)cycle.push({x,y:0});
+  for(let x=x0;x<=x1;x+=2){
+    for(let y=y0+1;y<=y1;y++)cycle.push({x,y});
+    for(let y=y1;y>=y0+1;y--)cycle.push({x:x+1,y});}
+  for(let x=x1;x>=x0;x--)cycle.push({x,y:y0});
   return cycle;}
-const IMM_CYCLE=buildHamiltonianCycle(IMM_COLS,IMM_ROWS);
+function buildHamiltonianCycle(){
+  /* 4 regiões ao redor do poço, fundidas num ciclo único que o contorna:
+     topo, fundo, esquerda e direita do retângulo bloqueado. */
+  const W=WELL_BLOCK;
+  const rects=[
+    rectCycle(0,0,IMM_COLS-1,W.y0-1),
+    rectCycle(0,W.y1+1,IMM_COLS-1,IMM_ROWS-1),
+    rectCycle(0,W.y0,W.x0-1,W.y1),
+    rectCycle(W.x1+1,W.y0,IMM_COLS-1,W.y1)];
+  const adj=new Map();
+  const key=c=>c.x+','+c.y;
+  const link=(a,b)=>{const ka=key(a),kb=key(b);
+    if(!adj.has(ka))adj.set(ka,new Set());if(!adj.has(kb))adj.set(kb,new Set());
+    adj.get(ka).add(kb);adj.get(kb).add(ka);};
+  const unlink=(a,b)=>{adj.get(key(a)).delete(key(b));adj.get(key(b)).delete(key(a));};
+  const hasEdge=(a,b)=>adj.has(key(a))&&adj.get(key(a)).has(key(b));
+  for(const cyc of rects)for(let i=0;i<cyc.length;i++)link(cyc[i],cyc[(i+1)%cyc.length]);
+  /* funde dois ciclos vizinhos trocando arestas paralelas na fronteira */
+  function mergeAt(yTop,xFrom,xTo){
+    for(let x=xFrom;x<xTo;x++){
+      const a={x,y:yTop},b={x:x+1,y:yTop},c={x,y:yTop+1},d={x:x+1,y:yTop+1};
+      if(hasEdge(a,b)&&hasEdge(c,d)){unlink(a,b);unlink(c,d);link(a,c);link(b,d);return true;}}
+    return false;}
+  mergeAt(W.y0-1,0,W.x0-1);            /* topo + esquerda */
+  mergeAt(W.y0-1,W.x1+1,IMM_COLS-1);   /* topo + direita */
+  mergeAt(W.y1,0,W.x0-1);              /* conjunto + fundo (pela esquerda) */
+  const cycle=[];let prev=null,cur={x:0,y:0};
+  while(true){
+    cycle.push(cur);
+    const ns=[...adj.get(key(cur))].map(k=>{const[a,b]=k.split(',');return{x:+a,y:+b};});
+    const nxt=ns.find(n=>!prev||n.x!==prev.x||n.y!==prev.y);
+    if(!nxt||(nxt.x===0&&nxt.y===0))break;
+    prev=cur;cur=nxt;
+    if(cycle.length>IMM_COLS*IMM_ROWS)break;}
+  return cycle;}
+const IMM_CYCLE=buildHamiltonianCycle();
 const IMM_INDEX=new Map(IMM_CYCLE.map((c,i)=>[immKey(c),i]));
 function cycleDist(a,b){
   const N=IMM_CYCLE.length;
@@ -199,6 +238,7 @@ function immSafeMoves(state){
   for(const d of IMM_DIRS){
     const n={x:head.x+d.x,y:head.y+d.y};
     if(n.x<0||n.y<0||n.x>=IMM_COLS||n.y>=IMM_ROWS)continue;
+    if(isWellCell(n))continue; /* poço é sólido */
     if(body.has(immKey(n)))continue;
     const jump=cycleDist(head,n);
     if(jump>=1&&jump<distHT)out.push({dir:d,cell:n,jump,distAfter:distHT-jump});}
@@ -224,6 +264,7 @@ function immPilotDir(state){
     const preferred=cands.filter(c=>c.distAfter>=Math.max(12,(state.growPending||0)+2));
     if(preferred.length)cands=preferred;
     const blocked=new Set(state.snake.slice(1,-1).map(immKey));
+    for(let x=WELL_BLOCK.x0;x<=WELL_BLOCK.x1;x++)for(let y=WELL_BLOCK.y0;y<=WELL_BLOCK.y1;y++)blocked.add(x+','+y);
     const dist=immBfsDistances(target,blocked);
     cands.sort((a,b)=>{
       const da=dist.has(immKey(a.cell))?dist.get(immKey(a.cell)):999+Math.abs(a.cell.x-target.x)+Math.abs(a.cell.y-target.y);
@@ -394,7 +435,7 @@ function makeScaleTexture(){
     const x=col*w+(Math.abs(r)%2?w/2:0),y=r*h;
     const v=((r*31+col*17)%19+19)%19;
     const gr=g.createLinearGradient(x,y,x,y+h*1.15);
-    gr.addColorStop(0,'rgba(255,255,235,.10)');
+    gr.addColorStop(0,'rgba(255,255,235,.04)');
     gr.addColorStop(.45,'rgba(0,0,0,0)');
     gr.addColorStop(1,'rgba(0,20,14,.22)');
     scalePath(g,x,y,w,h);g.fillStyle=gr;g.fill();
@@ -415,16 +456,17 @@ function makeScaleTexture(){
     g.quadraticCurveTo(cx-dw*.4,cy+dh,cx-dw*.82,cy+dh*.35);
     g.quadraticCurveTo(cx-dw,cy-dh*.25,cx,cy-dh);g.closePath();
     const dg=g.createRadialGradient(cx,cy,4,cx,cy,dw);
-    dg.addColorStop(0,'rgba(38,52,30,.88)');
-    dg.addColorStop(.75,'rgba(30,48,34,.78)');
-    dg.addColorStop(1,'rgba(24,44,32,0)');
+    dg.addColorStop(0,'rgba(18,34,20,.97)');
+    dg.addColorStop(.75,'rgba(22,40,26,.94)');
+    dg.addColorStop(1,'rgba(20,38,24,.55)');
     g.fillStyle=dg;g.fill();
-    g.strokeStyle='rgba(12,26,18,.45)';g.lineWidth=3;g.stroke();
+    g.strokeStyle='rgba(8,20,12,.85)';g.lineWidth=5;g.stroke();
     /* manchas laterais menores, alternadas */
     [-1,1].forEach(sd=>{
       const mx=cx+sd*S*.30,my=cy+S/6;
       g.beginPath();g.ellipse(mx,my,S*.055,S*.085,sd*.3,0,7);
-      g.fillStyle='rgba(34,50,32,.55)';g.fill();});}
+      g.fillStyle='rgba(20,38,24,.85)';g.fill();
+      g.strokeStyle='rgba(8,20,12,.6)';g.lineWidth=3;g.stroke();});}
   scaleTex=new THREE.CanvasTexture(c);bumpTex=new THREE.CanvasTexture(bc);
   [scaleTex,bumpTex].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;});
   if('colorSpace' in scaleTex)scaleTex.colorSpace=THREE.SRGBColorSpace;
@@ -454,10 +496,10 @@ const HAIR=[0x1c1410,0x3a2415,0x6b4423,0x111111,0x8a5a2b,0x444444];
 const FENCE={x:10.2,z:14.2};
 function audienceSlot(i){ /* lugares fixos na plateia, fora da cerca */
   const per=[];
-  for(let k=0;k<7;k++)per.push({x:-9+k*3,z:FENCE.z+1.5});          /* frente */
-  for(let k=0;k<7;k++)per.push({x:9-k*3,z:-FENCE.z-1.5});          /* fundo */
-  for(let k=0;k<3;k++)per.push({x:-FENCE.x-1.5,z:-8+k*8});         /* esquerda */
-  for(let k=0;k<3;k++)per.push({x:FENCE.x+1.5,z:8-k*8});           /* direita */
+  for(let k=0;k<7;k++)per.push({x:-9+k*3,z:FENCE.z+1.0});          /* frente */
+  for(let k=0;k<7;k++)per.push({x:9-k*3,z:-FENCE.z-1.0});          /* fundo */
+  for(let k=0;k<3;k++)per.push({x:-FENCE.x-1.0,z:-8+k*8});         /* esquerda */
+  for(let k=0;k<3;k++)per.push({x:FENCE.x+1.0,z:8-k*8});           /* direita */
   return per[i%per.length];}
 function nameSprite(user,avatarUrl){
   const c=document.createElement('canvas');c.width=256;c.height=96;
@@ -479,7 +521,7 @@ function nameSprite(user,avatarUrl){
   if(avatarUrl){const img=new Image();img.crossOrigin='anonymous';
     img.onload=()=>drawAvatar(img);img.src=avatarUrl;}
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-  sp.scale.set(2.6,.98,1);return sp;}
+  sp.scale.set(3.1,1.16,1);return sp;}
 const _geoCache={};
 function geo(key,make){return _geoCache[key]||(_geoCache[key]=make());}
 function buildHuman(idx){
@@ -542,13 +584,13 @@ function spawnViewer(user,avatarUrl,excitement=1){
     const sprite=nameSprite(user,avatarUrl);sprite.position.y=2.35;human.group.add(sprite);
     const slot=audienceSlot(idx);
     human.group.position.set(slot.x,0,slot.z);
-    human.group.scale.setScalar(1.15);
+    human.group.scale.setScalar(1.55);
     scene.add(human.group);
     v={user,group:human.group,arms:human.arms,legs:human.legs,headG:human.headG,
        sprite,slot,until:0,phase:Math.random()*7,cheer:0,born:Date.now()};
     viewers.push(v);}
   v.group.visible=true;v.until=Date.now()+20000;
-  v.cheer=Math.max(v.cheer,excitement);v.cheerAt=Date.now();}
+  v.cheer=Math.max(v.cheer,excitement);v.cheerAt=Date.now();return v;}
 function updateViewers(t){
   const hp=snake&&snake.length?gridToWorld(snake[0]):{x:0,z:0};
   for(const v of viewers){
@@ -562,7 +604,7 @@ function updateViewers(t){
     const air=Math.max(0,Math.sin(ph));
     v.group.position.y=air*jumpH;
     const squash=1-Math.max(0,Math.cos(ph))*(cheer?.16:.05)*(air<.25?1:0);
-    v.group.scale.set(1.15*(2-squash)*.5+.575,1.15*squash,1.15*(2-squash)*.5+.575);
+    v.group.scale.set(1.55*(2-squash)*.5+.775,1.55*squash,1.55*(2-squash)*.5+.775);
     /* encara a cobra, balança o corpo */
     const targetYaw=Math.atan2(hp.x-v.slot.x,hp.z-v.slot.z);
     let dy=targetYaw-v.group.rotation.y;
@@ -643,20 +685,20 @@ function buildTerrain(){
   /* POÇO central: anel de pedras, parede interna escura, água animada */
   const stoneMat=new THREE.MeshStandardMaterial({color:0x7a7264,roughness:.95,flatShading:true});
   const darkStone=new THREE.MeshStandardMaterial({color:0x3a352c,roughness:1,side:THREE.BackSide});
-  const pit=new THREE.Mesh(new THREE.CylinderGeometry(2.25,1.9,1.1,36,1,true),darkStone);
+  const pit=new THREE.Mesh(new THREE.CylinderGeometry(1.95,1.65,1.1,36,1,true),darkStone);
   pit.position.y=.32;scene.add(pit);
   waterTex=rippleTexture();
-  const water=new THREE.Mesh(new THREE.CircleGeometry(2.18,40),
+  const water=new THREE.Mesh(new THREE.CircleGeometry(1.88,40),
     new THREE.MeshPhysicalMaterial({map:waterTex,color:0x9fd8d2,roughness:.08,metalness:.05,clearcoat:1,transparent:true,opacity:.94}));
   water.rotation.x=-Math.PI/2;water.position.y=.30;water.receiveShadow=true;scene.add(water);waterMesh=water;
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(2.32,.30,10,40),stoneMat);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(2.02,.26,10,40),stoneMat);
   rim.rotation.x=Math.PI/2;rim.position.y=.42;rim.scale.z=.72;rim.castShadow=true;rim.receiveShadow=true;scene.add(rim);
   const stoneGeo=new THREE.DodecahedronGeometry(.34,0);
   const rimStones=new THREE.InstancedMesh(stoneGeo,stoneMat,30);
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
-  for(let i=0;i<30;i++){const a=i/30*Math.PI*2,r=2.42+Math.random()*.22;
+  for(let i=0;i<30;i++){const a=i/30*Math.PI*2,r=2.10+Math.random()*.16;
     e.set(Math.random()*3,Math.random()*3,Math.random()*3);q.setFromEuler(e);
-    const s=.75+Math.random()*.8;sc.set(s,s*.72,s);
+    const s=.55+Math.random()*.5;sc.set(s,s*.72,s);
     m4.compose(v.set(Math.cos(a)*r,.46+Math.random()*.16,Math.sin(a)*r),q,sc);
     rimStones.setMatrixAt(i,m4);}
   rimStones.castShadow=true;rimStones.receiveShadow=true;scene.add(rimStones);
@@ -671,7 +713,7 @@ function buildTerrain(){
   const rocks=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.4,0),stoneMat,110);
   let placed=0,guard=0;
   while(placed<110&&guard++<900){const x=(Math.random()-.5)*(COLS+16),z=(Math.random()-.5)*(ROWS+16);
-    if(Math.hypot(x,z)<3.6)continue;
+    if(Math.hypot(x,z)<3.0)continue;
     e.set(Math.random()*3,Math.random()*3,Math.random()*3);q.setFromEuler(e);
     const s=.35+Math.random()*1.25;sc.set(s,s*.68,s);
     m4.compose(v.set(x,s*.16,z),q,sc);rocks.setMatrixAt(placed++,m4);}
@@ -692,7 +734,7 @@ function buildTerrain(){
   const grass=new THREE.InstancedMesh(new THREE.PlaneGeometry(.95,.8),grassMat,300);
   placed=0;guard=0;
   while(placed<300&&guard++<1600){const x=(Math.random()-.5)*(COLS+15),z=(Math.random()-.5)*(ROWS+15);
-    if(Math.hypot(x,z)<3.1)continue;
+    if(Math.hypot(x,z)<2.7)continue;
     e.set(0,Math.random()*Math.PI,0);q.setFromEuler(e);
     const s=.7+Math.random()*.9;sc.set(s,s,s);
     m4.compose(v.set(x,.36*s,z),q,sc);grass.setMatrixAt(placed++,m4);}
@@ -847,6 +889,8 @@ function render3D(alpha){
     st.vx=(st.vx+(p.x-st.x)*stiff)*damp;
     st.vz=(st.vz+(p.z-st.z)*stiff)*damp;
     st.x+=st.vx;st.z+=st.vz;
+    const wd=Math.hypot(st.x,st.z);
+    if(wd<2.95&&wd>0.001){st.x*=2.95/wd;st.z*=2.95/wd;} /* nunca entra no poço */
     return{x:st.x,z:st.z};});
   /* corpo contínuo: tubo liso ao longo da espinha (sem contas/segmentos) */
   {
@@ -936,13 +980,15 @@ function render3D(alpha){
   /* câmera cinematográfica: inclinada, segue a cabeça suavemente */
   _v.set(hp.x,0,hp.z);
   camTarget.lerp(_v,.08); /* segue a cabeça de perto, nunca perde a cobra */
-  const ang=Math.sin(t*.07)*.28,rad=7.6+Math.sin(t*.11)*.8; /* órbita sutil */
-  const desired=V3(camTarget.x+Math.sin(ang)*rad,11.5+Math.sin(t*.09)*.7,camTarget.z+Math.cos(ang)*rad);
+  const edgeDist=Math.min(FENCE.x-Math.abs(hp.x),FENCE.z-Math.abs(hp.z));
+  const wide=Math.max(0,Math.min(1,(4.5-edgeDist)/4.5)); /* perto da cerca: abre pra plateia aparecer */
+  const ang=Math.sin(t*.07)*.28,rad=8.4+wide*3.4+Math.sin(t*.11)*.8;
+  const desired=V3(camTarget.x+Math.sin(ang)*rad,12.2+wide*3.6+Math.sin(t*.09)*.7,camTarget.z+Math.cos(ang)*rad);
   camPos.lerp(desired,.08);camera.position.copy(camPos);
   /* tremidinha de câmera na mão, bem sutil */
   camera.position.x+=Math.sin(t*1.31)*.05;
   camera.position.y+=Math.sin(t*1.73+1)*.04;
-  camera.lookAt(camTarget.x+Math.sin(t*.9)*.06,0,camTarget.z-1.2);
+  camera.lookAt(camTarget.x*(1-wide*.22)+Math.sin(t*.9)*.06,0,camTarget.z*(1-wide*.22)-1.2);
   /* posição da cabeça na tela p/ balão pequeno acompanhar */
   _v.set(hp.x,1.4,hp.z).project(camera);
   headScreen.x=(_v.x*.5+.5)*100;headScreen.y=(-_v.y*.5+.5)*100;
@@ -959,7 +1005,8 @@ function beep(freq,dur=.1,type='sine'){
   o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}
 
 const feedEl=document.getElementById('feed');
-function feed(txt){const d=document.createElement('div');d.textContent=txt;feedEl.prepend(d);
+function feed(txt){if(txt==null||txt==='undefined'||String(txt).includes('undefined'))return;
+  const d=document.createElement('div');d.textContent=String(txt);feedEl.prepend(d);
   while(feedEl.children.length>5)feedEl.lastChild.remove();}
 let bannerTimer=null;
 function banner(txt){const b=document.getElementById('banner');b.textContent=txt;b.classList.add('show');
@@ -981,7 +1028,7 @@ function addPoints(user,pts){
 let voiceOn=false;
 const speechQueue=[];let speaking=false,lastSpokeAt=0;
 const lastReplyByUser=new Map();let lastLikeThanksAt=0,fruitsEaten=0,lastMemberWelcomeAt=0;
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pick=a=>(a&&a.length)?a[Math.floor(Math.random()*a.length)]:'Oi, gente! 🐍';
 function prettyName(user){
   const base=String(user||'espectador').replace(/^@/,'').split(/[._\d]/)[0]||'amigo';
   return base.charAt(0).toUpperCase()+base.slice(1);}
@@ -992,6 +1039,7 @@ function moderated(text){
   if(/https?:|www\.|\.com|\.br|wa\.me/.test(t))return true;
   return BAD_WORDS.some(w=>new RegExp('\\b'+w).test(t));}
 function snakeSay(text,priority=1){ /* 2=presente/seguidor, 1=chat, 0=ambiente */
+  if(typeof text!=='string'||!text.trim()||text.includes('undefined'))return;
   if(priority===0&&(speechQueue.length||speaking||Date.now()-lastSpokeAt<14000))return;
   if(speechQueue.length>=4){
     if(priority<2)return;
@@ -1161,6 +1209,12 @@ const DEMO_ACTIONS=[
   ['gift',()=>({gift:'foguete'})],['gift',()=>({gift:'coroa'})],
   ['follow',()=>({})],['share',()=>({})]];
 let demoTimer=null;
+function seedDemoAudience(){ /* plateia já presente no demo, pra live não parecer vazia */
+  DEMO_NAMES.slice(0,10).forEach((name,i)=>{
+    const v=spawnViewer(name,null,.7);
+    if(v){v.demoSeed=true;v.until=Date.now()+600000;}});}
+function clearDemoAudience(){
+  for(const v of viewers)if(v.demoSeed){v.demoSeed=false;v.until=0;v.group.visible=false;}}
 function demoLoop(){
   if(!demo)return;
   const user=DEMO_NAMES[Math.floor(Math.random()*DEMO_NAMES.length)];
@@ -1169,8 +1223,8 @@ function demoLoop(){
   demoTimer=setTimeout(demoLoop,1800+Math.random()*3200);}
 
 const $=id=>document.getElementById(id);
-$('btnDemo').onclick=e=>{demo=!demo;e.target.textContent='🎭 Demo: '+(demo?'ON':'OFF');e.target.classList.toggle('on',demo);
-  clearTimeout(demoTimer);if(demo)demoLoop();feed(demo?'🎭 Modo demonstração ligado':'🎭 Modo demonstração desligado');};
+$('btnDemo').onclick=()=>{setDemo(!demo);
+  feed(demo?'🎭 Modo demonstração ligado':'🎭 Modo demonstração desligado');};
 $('btnSound').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊 Som: ON':'🔇 Som: OFF';if(sound)beep(660,.1);};
 $('btnVoice').onclick=e=>{voiceOn=!voiceOn;
   e.target.textContent=voiceOn?'🗣️ Voz da cobra: ON':'🗣️ Voz da cobra: OFF';
@@ -1206,7 +1260,7 @@ let tiktokReal=false;
 function setTikTokStatus(txt,cls){const el=$('tiktokStatus');el.textContent=txt;el.className=cls||'';}
 function setDemo(on){demo=on;const b=$('btnDemo');
   b.textContent='🎭 Demo: '+(demo?'ON':'OFF');b.classList.toggle('on',demo);
-  clearTimeout(demoTimer);if(demo)demoLoop();}
+  clearTimeout(demoTimer);if(demo){seedDemoAudience();demoLoop();}else clearDemoAudience();}
 function connectBridge(){
   let ws;
   try{ws=new WebSocket('ws://localhost:8080');}catch(e){setTimeout(connectBridge,3000);return;}
@@ -1236,7 +1290,7 @@ function connectBridge(){
   ws.onerror=()=>{try{ws.close();}catch(e){}};}
 connectBridge();
 
-init3D();reset();prevSnake=snake.map(c=>({...c}));requestAnimationFrame(tick);demoLoop();setInterval(updateHud,1000);
+init3D();reset();prevSnake=snake.map(c=>({...c}));requestAnimationFrame(tick);seedDemoAudience();demoLoop();setInterval(updateHud,1000);
 ambientLoop();
 setTimeout(()=>snakeSay('Oi, gente! Eu sou a Snake, a cobra imortal! Fala comigo no chat 🐍💜',2),1200);
 feed('🛡️ MODO IMORTAL: ela nunca morre e ninguém desvia ela. Chat: fruta, turbo, presentes…');
