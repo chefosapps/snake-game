@@ -110,15 +110,16 @@
     <div id="giftLegend" aria-label="O que cada presente faz">
       <button id="btnLegendToggle" title="Mostrar ou esconder a legenda">–</button>
       <div class="row">
-        <span class="chip">🌹 Rosa = <b>fruta dourada</b></span>
-        <span class="chip">💖 Coração = <b>escudo</b></span>
-        <span class="chip">👑 Coroa = <b>cresce +5</b></span>
-        <span class="chip">🚀 Foguete = <b>turbo 8s</b></span>
+        <span class="chip">🌹 Rosa 1🪙 = <b>fruta dourada</b></span>
+        <span class="chip">🫰 Coração c/ dedos 5🪙 = <b>escudo</b></span>
+        <span class="chip">🍩 Donut 30🪙 = <b>cresce +3</b></span>
+        <span class="chip">🫶 Coração c/ mãos 100🪙 = <b>turbo + frutas</b></span>
+        <span class="chip">🦢 Cisne 699🪙 = <b>chuva de frutas</b></span>
+        <span class="chip">🌌 Galáxia 1000🪙 = <b>festa total</b></span>
+        <span class="chip">🦁 Leão 29999🪙 = <b>EVENTO MÁXIMO</b></span>
         <span class="chip">❤️ Likes = <b>energia → turbo</b></span>
         <span class="chip">➕ Seguir = <b>entra pra plateia</b></span>
-        <span class="chip">↗️ Compartilhar = <b>fruta bônus</b></span>
-        <span class="chip">💬 Chat: <b>fruta</b> ou <b>turbo</b></span>
-      </div>
+        </div>
     </div>
   </div>
   <div id="bottom">
@@ -140,10 +141,11 @@
     <button data-ev="chat:fruta">💬 fruta</button>
     <button data-ev="chat:turbo">💬 turbo</button>
     <button data-ev="like">❤️ 25 likes</button>
-    <button data-ev="gift:rosa">🌹 Rosa</button>
-    <button data-ev="gift:coracao">💖 Coração</button>
-    <button data-ev="gift:foguete">🚀 Foguete</button>
-    <button data-ev="gift:coroa">👑 Coroa</button>
+    <button data-ev="gift:Rosa">🌹 Rosa 1</button>
+    <button data-ev="gift:Donut">🍩 Donut 30</button>
+    <button data-ev="gift:Confete">🎉 Confete 100</button>
+    <button data-ev="gift:Galáxia">🌌 Galáxia 1000</button>
+    <button data-ev="gift:Leão">🦁 Leão</button>
     <button data-ev="follow">➕ Seguidor</button>
     <button data-ev="share">↗️ Compartilhar</button>
   </div>
@@ -159,7 +161,7 @@ const COLS=18, ROWS=26;
 /* Renderização 3D (Three.js) — lógica/eventos idênticos ao 2D */
 
 let snake,dir,nextDir,food,golden=null,score,record=+localStorage.getItem('snakeLiveRecord')||0;
-let shield=0,turboUntil=0,energy=0,totalLikes=0,growPending=0;
+let shield=0,turboUntil=0,energy=0,totalLikes=0,growPending=0,goldenUntil=0,partyUntil=0;
 let aliveSince=Date.now(),escapes=0,ghostUntil=0;
 let demo=true,sound=false;
 const ranking=new Map();
@@ -451,7 +453,7 @@ function giftFx(kind){
   const conf={rosa:['🌹','#FF4D8D','#FACC15'],coracao:['💖','#38BDF8','#FF4D8D'],
     coroa:['👑','#FACC15','#F97316'],foguete:['🚀','#F97316','#38BDF8'],
     follow:['➕','#22C55E','#FACC15'],share:['↗️','#FACC15','#D946EF'],
-    likes:['❤️','#FE2C55','#FACC15'],presente:['🎁','#D946EF','#38BDF8']}[kind]||['🎁','#D946EF','#FACC15'];
+    likes:['❤️','#FE2C55','#FACC15'],presente:['🎁','#D946EF','#38BDF8']}[kind]||[kind.length<=4?kind:'🎁','#FACC15','#D946EF'];
   floatIcon(conf[0]);burst(head,conf[1],34);burst(head,conf[2],22);
   flashColor=conf[1];flashUntil=Date.now()+900;
   if(shockRing){const w=gridToWorld(head);shockRing.position.set(w.x,.28,w.z);
@@ -477,8 +479,10 @@ function updateGiftFx(t){
       const side=(Math.random()-.5)*5,back=Math.random()*2;
       line.position.set(hp.x-dir.x*back-dir.y*side,.5+Math.random()*1.5,hp.z-dir.y*back+dir.x*side);}
     line.rotation.y=Math.atan2(dir.x,dir.y);}
+  if(scene&&scene.background)scene.background.set(now<partyUntil?0x0b1026:0x3a2430); /* galáxia: céu estrelado */
   if(bodyMat){
-    if(now<flashUntil){bodyMat.emissive=new THREE.Color(flashColor);
+    if(now<goldenUntil){bodyMat.emissive=new THREE.Color(0xFACC15);bodyMat.emissiveIntensity=.55;}
+    else if(now<flashUntil){bodyMat.emissive=new THREE.Color(flashColor);
       bodyMat.emissiveIntensity=.38*Math.max(0,(flashUntil-now)/900);}
     else bodyMat.emissiveIntensity=0;}}
 
@@ -1215,7 +1219,7 @@ function snakeBrainReply(user,rawText){
     `Turbooo! Segura, ${name}! 🚀`,
     `Acelerando, ${name}! Você é demais 🚀💨`]);
   if(has('rosa','presente','coroa','foguete','coracao'))return
-    `Presente eu amo, ${name}! Rosa vira fruta dourada, coroa me faz crescer 👑🌹`;
+    `Presente eu amo, ${name}! Rosa 1 moeda vira fruta dourada, Donut me faz crescer, Galáxia é festa total 🌹🌌`;
   if(has('tchau','fui','vou sair'))return
     `Tchau, ${name}! Volta logo, vou estar viva te esperando 🐍💜`;
   if(has('obrigad','valeu'))return pick([
@@ -1236,7 +1240,7 @@ const AMBIENT_LINES=[
   'Manda uma rosa pra eu ganhar fruta dourada! 🌹⭐',
   'Quem chegou agora, fala um oi pra mim! 🐍💜',
   'Likes enchem minha energia e ativam o turbo ⚡',
-  'Eu nunca morro, gente. Podem testar mandando presente 😏👑',
+  'Eu nunca morro, gente. Manda uma Rosa de 1 moedinha pra testar 🌹😏',
   'Digita FRUTA no chat pra trocar minha comidinha de lugar 🍎',
   'Compartilha a live que eu ganho fruta bônus ↗️⭐',
   'Tô de olho nessa fruta… ela não escapa 🐍🍎',
@@ -1244,6 +1248,64 @@ const AMBIENT_LINES=[
 function ambientLoop(){
   if(!document.hidden)snakeSay(pick(AMBIENT_LINES),0);
   setTimeout(ambientLoop,20000+Math.random()*18000);}
+
+
+/* ===== Presentes REAIS do TikTok (nome pt/en + moedas) ===== */
+const GIFTS=[
+ ['universo tiktok','Universo TikTok',44999,'🌠'],['tiktok universe','Universo TikTok',44999,'🌠'],
+ ['coracao com as maos','Coração com as mãos',100,'🫶'],['hand heart','Coração com as mãos',100,'🫶'],
+ ['coracao com os dedos','Coração com os dedos',5,'🫰'],['finger heart','Coração com os dedos',5,'🫰'],
+ ['garca de papel','Garça de papel',99,'🕊️'],['paper crane','Garça de papel',99,'🕊️'],
+ ['pequena coroa','Pequena coroa',99,'👑'],['small crown','Pequena coroa',99,'👑'],
+ ['coroa tiktok','Coroa TikTok',299,'👑'],['tiktok crown','Coroa TikTok',299,'👑'],
+ ['jato privado','Jato privado',4888,'🛩️'],['private jet','Jato privado',4888,'🛩️'],
+ ['rosa','Rosa',1,'🌹'],['rose','Rosa',1,'🌹'],['gg','GG',1,'🎮'],['tiktok','TikTok',1,'🎵'],
+ ['perfume','Perfume',20,'🌸'],['donut','Donut',30,'🍩'],['doughnut','Donut',30,'🍩'],
+ ['confete','Confete',100,'🎉'],['confetti','Confete',100,'🎉'],
+ ['cisne','Cisne',699,'🦢'],['swan','Cisne',699,'🦢'],
+ ['galaxia','Galáxia',1000,'🌌'],['galaxy','Galáxia',1000,'🌌'],
+ ['fogos','Fogos',1088,'🎆'],['fireworks','Fogos',1088,'🎆'],
+ ['baleia','Baleia',2150,'🐳'],['whale','Baleia',2150,'🐳'],
+ ['falcao','Falcão',10999,'🦅'],['falcon','Falcão',10999,'🦅'],
+ ['foguete','Foguete',20000,'🚀'],['rocket','Foguete',20000,'🚀'],
+ ['leao','Leão',29999,'🦁'],['lion','Leão',29999,'🦁'],
+ ['universo','Universo TikTok',44999,'🌠'],['universe','Universo TikTok',44999,'🌠'],
+ ['coroa','Pequena coroa',99,'👑'],['crown','Pequena coroa',99,'👑'],
+ ['coracao','Coração com os dedos',5,'🫰'],['heart','Coração com os dedos',5,'🫰']];
+const GIFT_FEM=new Set(['Rosa','Garça de papel','Pequena coroa','Coroa TikTok','Galáxia','Baleia']);
+function resolveGift(data){
+  const g=normalize(data.gift||data.giftName||data.gift_name||'');
+  const hit=GIFTS.find(([k])=>k.length<=2?g===k:(g===k||g.includes(k)));
+  const coins=+(data.coins||data.diamondCount||data.giftCoins||data.value)||(hit?hit[2]:1);
+  return{label:hit?hit[1]:(data.gift||data.giftName||'Presente'),emoji:hit?hit[3]:'🎁',coins};}
+function applyGift(user,data){
+  const{label,emoji,coins}=resolveGift(data),now=Date.now();
+  const art=GIFT_FEM.has(label)?'pela':'pelo',de=deNome(user);
+  let efeito,fala,pts;
+  if(coins>=29999){ /* Leão/Universo: EVENTO MÁXIMO */
+    goldenUntil=now+25000;partyUntil=now+25000;turboUntil=now+12000;
+    growPending+=10;shield++;golden=freeCell();score+=500;pts=500;efeito='EVENTO MÁXIMO: cobra dourada!';
+    fala=`${label.toUpperCase()} ${de}!!! Eu virei OURO, você é lenda dessa live ${emoji}👑`;
+    for(let i=0;i<5;i++)setTimeout(()=>giftFx(pick(['🎆','✨','👑',emoji])),i*350);}
+  else if(coins>=1000){ /* Galáxia/Fogos/Baleia+: festa total */
+    partyUntil=now+18000;turboUntil=now+8000;growPending+=10;shield++;golden=freeCell();score+=200;pts=150;
+    efeito='FESTA TOTAL: céu estrelado, +10 e escudo';
+    fala=`Obrigada ${art} ${label} ${de}! Festa total, cresci +10 ${emoji}🌌`;
+    for(let i=0;i<3;i++)setTimeout(()=>giftFx(pick(['🎆','✨',emoji])),i*300);}
+  else if(coins>=500){golden=freeCell();placeFood();growPending+=5;score+=80;pts=80;
+    efeito='chuva de frutas';fala=`Obrigada ${art} ${label} ${de}! Chuva de frutas pra mim ${emoji}🍎`;}
+  else if(coins>=100){turboUntil=now+8000;golden=freeCell();score+=50;pts=50;
+    efeito='turbo + fruta dourada';fala=`Obrigada ${art} ${label} ${de}! Turbooo com fruta dourada ${emoji}🚀`;}
+  else if(coins>=30){growPending+=3;score+=30;pts=30;
+    efeito='cresce +3';fala=`Obrigada ${art} ${label} ${de}! Cresci +3 ${emoji}🐍`;}
+  else if(coins>=5){shield++;pts=20;
+    efeito='escudo';fala=`Obrigada ${art} ${label} ${de}! Ganhei um escudo ${emoji}🛡️`;}
+  else{golden=freeCell();pts=10;
+    efeito='fruta dourada';fala=`Obrigada ${art} ${label} ${de}! Fruta dourada a caminho ${emoji}⭐`;}
+  addPoints(user,pts);giftFx(emoji);
+  banner(emoji+' @'+user+' mandou '+label.toUpperCase()+' ('+coins+'🪙): '+efeito+'!');
+  feed(emoji+' @'+user+' → '+label+' '+coins+'🪙: '+efeito);
+  beep(coins>=1000?1320:990,.25);updateHud();snakeSay(fala,2);}
 
 const DIR_WORDS=new Set(['cima','baixo','esquerda','direita','up','down','left','right']);
 const LiveEvents={
@@ -1273,22 +1335,7 @@ const LiveEvents={
       else if(n>=25&&Date.now()-lastLikeThanksAt>25000){lastLikeThanksAt=Date.now();
         snakeSay(`Obrigada pelos likes, ${prettyName(user)}! Minha energia tá subindo ❤️⚡`,1);}
       updateHud();}
-    else if(type==='gift'){
-      const g=normalize(data.gift||data.giftName||'');
-      if(g.includes('rosa')||g.includes('rose')){golden=freeCell();addPoints(user,20);
-        banner('🌹 @'+user+' mandou ROSA: fruta dourada!');feed('🌹 @'+user+' → fruta dourada ⭐');beep(990,.2);
-        snakeSay(pick([`Obrigada pela rosa ${deNome(user)}! Fruta dourada a caminho 🌹⭐`,`${prettyName(user)}, você é um amor! Rosa recebida 🌹`]),2);}
-      else if(g.includes('cora')||g.includes('heart')||g.includes('finger heart')){shield++;addPoints(user,20);
-        banner('💖 @'+user+' deu um ESCUDO!');feed('💖 @'+user+' → escudo 🛡️');beep(840,.2);updateHud();
-        snakeSay(`Obrigada pelo coração ${deNome(user)}! Ganhei um escudo 💖🛡️`,2);}
-      else if(g.includes('foguete')||g.includes('rocket')||g.includes('galaxy')||g.includes('universe')){turboUntil=Date.now()+8000;addPoints(user,30);
-        banner('🚀 @'+user+' mandou FOGUETE: TURBO!');feed('🚀 @'+user+' → turbo 8s');beep(1180,.3);
-        snakeSay(`FOGUETE ${deNome(user)}! Turbooo, obrigada! 🚀`,2);}
-      else if(g.includes('coroa')||g.includes('crown')){growPending+=5;score+=25;addPoints(user,40);
-        banner('👑 @'+user+' mandou COROA: +5 de tamanho!');feed('👑 @'+user+' → cresceu +5');beep(1320,.35);updateHud();
-        snakeSay(`Uma COROA ${deNome(user)}?! Cresci +5, você é realeza 👑🐍`,2);}
-      else{addPoints(user,10);banner('🎁 @'+user+' mandou presente!');feed('🎁 @'+user+' mandou '+(data.gift||data.giftName||'presente'));
-        snakeSay(`Obrigada pelo presente ${deNome(user)}! 🎁💜`,2);}}
+    else if(type==='gift'){applyGift(user,data);}
     else if(type==='follow'){addPoints(user,10);banner('➕ @'+user+' seguiu!');feed('➕ @'+user+' virou seguidor');beep(700,.12);
       snakeSay(pick([`${bemVindo(user)}, ${prettyName(user)}! Agora você é da família 🐍💜`,`${prettyName(user)} seguiu! Obrigada, fica comigo ✨`]),2);}
     else if(type==='share'){golden=golden||freeCell();addPoints(user,15);banner('↗️ @'+user+' compartilhou: fruta bônus!');feed('↗️ @'+user+' compartilhou a live');beep(920,.15);
@@ -1309,8 +1356,10 @@ const DEMO_ACTIONS=[
   ['chat',()=>({text:'fruta'})],['chat',()=>({text:'turbo'})],
   ['like',()=>({count:5+Math.floor(Math.random()*40)})],
   ['like',()=>({count:10+Math.floor(Math.random()*60)})],
-  ['gift',()=>({gift:'rosa'})],['gift',()=>({gift:'coracao'})],
-  ['gift',()=>({gift:'foguete'})],['gift',()=>({gift:'coroa'})],
+  ['gift',()=>({gift:'Rosa'})],['gift',()=>({gift:'Rosa'})],['gift',()=>({gift:'GG'})],
+  ['gift',()=>({gift:'Coração com os dedos'})],['gift',()=>({gift:'Perfume'})],
+  ['gift',()=>({gift:'Donut'})],['gift',()=>({gift:'Confete'})],
+  ['gift',()=>({gift:'Pequena coroa'})],['gift',()=>({gift:'Galáxia'})],
   ['follow',()=>({})],['share',()=>({})]];
 let demoTimer=null;
 function seedDemoAudience(){ /* plateia já presente no demo, pra live não parecer vazia */
