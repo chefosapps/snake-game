@@ -73,7 +73,7 @@
   body.fs #ranking{flex:0 0 auto;background:rgba(10,10,22,.5);padding:5px 8px;font-size:11px}
   body.fs #ranking ol{font-size:11px}body.fs #ranking li:nth-child(n+4){display:none}
   body.fs #battle{width:min(76%,340px);top:6px;padding:4px 8px}
-  body.fs #battle .bt{font-size:12px}body.fs #hpBar{height:12px}body.fs #hpLabel{font-size:11px}
+  body.fs #battle .bt{font-size:12px}body.fs #hpBar,body.fs #winBar{height:11px}body.fs #hpLabel,body.fs #winLabel{font-size:10.5px}
   body.fs #ranking,body.fs #feedBox{background:rgba(15,15,26,.55);backdrop-filter:blur(3px)}
   body.fs #btnExitFull{display:block}
   /* legenda intuitiva de presentes: sempre visível, inclusive em tela cheia */
@@ -92,15 +92,16 @@
   #battle{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:9;width:min(92%,430px);background:rgba(10,10,22,.72);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px 10px;pointer-events:none;backdrop-filter:blur(4px);text-align:center}
   #battle .bt{display:flex;justify-content:space-between;font-weight:900;font-size:14px}
   #battle .hero{color:#4ADE80}#battle .vill{color:#FB7185}
-  #battleBar{height:12px;border-radius:999px;overflow:hidden;background:#7f1d2d;margin-top:4px;display:flex}
-  #hpBar{height:16px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14);margin-top:5px;border:1px solid rgba(255,255,255,.35)}
+  #winBar{height:13px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14);margin-top:4px;border:1px solid rgba(250,204,21,.55)}
+  #winFill{height:100%;width:0%;background:linear-gradient(90deg,#F59E0B,#FACC15,#4ADE80);transition:width .5s}
+  #hpBar{height:15px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14);margin-top:4px;border:1px solid rgba(255,255,255,.35)}
   #hpFill{height:100%;width:100%;background:linear-gradient(90deg,#22C55E,#A3E635);transition:width .5s,background .5s}
-  #hpLabel{font-size:12px;font-weight:900;margin-top:3px;text-shadow:0 1px 3px #000}
+  #hpLabel,#winLabel{font-size:11.5px;font-weight:900;margin-top:2px;text-shadow:0 1px 3px #000}
+  #winLabel{color:#FDE68A}
   #gameOver{position:absolute;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle,rgba(60,0,10,.35),rgba(0,0,0,.88));opacity:0;pointer-events:none;transition:opacity .8s;text-align:center;padding:20px}
   #gameOver.show{opacity:1}
   #gameOver h2{font-size:clamp(30px,9vw,54px);color:#FB7185;text-shadow:0 4px 24px #000}
   #gameOver p{font-weight:800;font-size:16px}
-  #heroFill{height:100%;background:linear-gradient(90deg,#22C55E,#A3E635);width:50%;transition:width .6s}
   #giftLegend .cols{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   #giftLegend h4{font-size:11px;text-align:center;margin:1px 0 4px}
   #giftLegend .col .row{justify-content:flex-start}
@@ -109,11 +110,11 @@
   #banner{background:linear-gradient(135deg,rgba(124,58,237,.92),rgba(254,44,85,.92));border:2px solid var(--gold)}
   #banner.show{animation:bannerPop .5s cubic-bezier(.2,1.6,.4,1)}
   @keyframes bannerPop{0%{transform:translate(-50%,-50%) scale(.4) rotate(-4deg)}60%{transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}100%{transform:translate(-50%,-50%) scale(1)}}
-  #musicBar{position:absolute;left:8px;top:104px;transition:opacity .6s;z-index:9;display:flex;gap:4px;align-items:center;background:rgba(10,10,22,.66);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 6px;backdrop-filter:blur(4px)}
+  #musicBar{position:absolute;left:8px;top:132px;transition:opacity .6s;z-index:9;display:flex;gap:4px;align-items:center;background:rgba(10,10,22,.66);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 6px;backdrop-filter:blur(4px)}
   #musicBar button{padding:5px 9px;font-size:12px}
   #musicLabel{font-size:11px;font-weight:800;max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #volMusic{width:58px;accent-color:#FACC15}
-  #camLabel{position:absolute;right:8px;top:104px;transition:opacity .6s;z-index:9;background:rgba(10,10,22,.6);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;pointer-events:none}
+  #camLabel{position:absolute;right:8px;top:132px;transition:opacity .6s;z-index:9;background:rgba(10,10,22,.6);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;pointer-events:none}
   .ui-faded{opacity:0!important;pointer-events:none!important}
   #banner.big{font-size:clamp(20px,6vw,30px);padding:14px 22px;top:18%}
   .confetti{position:absolute;z-index:10;width:8px;height:13px;pointer-events:none;border-radius:2px;animation:confFall 1.8s ease-in forwards}
@@ -138,7 +139,7 @@
   </div>
   <div id="boardWrap">
     <div id="gl"></div><div id="webglFallback">😢 Seu navegador/PC não conseguiu iniciar o WebGL 3D.<br>Use a versão 2D (index.html) ou tente outro navegador com aceleração de hardware ligada.</div>
-    <div id="battle"><div class="bt"><span class="hero">😇 HERÓIS <b id="heroScore">0</b></span><span>⚔️</span><span class="vill"><b id="villScore">0</b> VILÕES 😈</span></div><div id="battleBar"><div id="heroFill"></div></div><div id="hpBar"><div id="hpFill"></div></div><div id="hpLabel">❤️ VIDA DA COBRA 100/100</div></div><div id="gameOver"><h2>💀 GAME OVER</h2><p>Os vilões venceram esta rodada!</p><p id="goScore"></p></div>
+    <div id="battle"><div class="bt"><span class="hero">😇 HERÓIS <b id="heroScore">0</b></span><span>⚔️</span><span class="vill"><b id="villScore">0</b> VILÕES 😈</span></div><div id="winBar"><div id="winFill"></div></div><div id="winLabel">🏆 VITÓRIA DOS HERÓIS 0/100</div><div id="hpBar"><div id="hpFill"></div></div><div id="hpLabel">❤️ VIDA DA COBRA 100/100</div></div><div id="gameOver"><h2>💀 GAME OVER</h2><p>Os vilões venceram esta rodada!</p><p id="goScore"></p></div>
     <div id="banner"></div>
     <div id="musicBar"><button id="btnPrevTrack" class="alt" title="Faixa anterior">⏮️</button><button id="btnMusic" class="alt">▶️ Música</button><button id="btnNextTrack" class="alt" title="Próxima faixa">⏭️</button><span id="musicLabel">🎵 Playlist parada</span><input id="volMusic" type="range" min="0" max="100" value="55" title="Volume da música"></div>
     <div id="camLabel">🎥 Câmera: seguindo</div>
@@ -146,25 +147,34 @@
     <div id="giftLegend" class="min" aria-label="O que cada presente faz">
       <button id="btnLegendToggle" title="Mostrar ou esconder a legenda">+</button>
       <div class="cols">
-        <div class="col"><h4>😇 HERÓIS</h4><div class="row">
-        <span class="chip hero">🎮 GG = <b>fruta dourada</b></span>
-        <span class="chip hero">🫰 Coração dedos = <b>escudo</b></span>
-        <span class="chip hero">🦖 Dino = <b>cresce + cura</b></span>
-        <span class="chip hero">🕊️ Garça = <b>chuva de frutas</b></span>
-        <span class="chip hero">🫶 Coração mãos = <b>turbo + cura</b></span>
-        <span class="chip hero">🦢 Cisne = <b>limpa perigos + cura</b></span>
-        <span class="chip hero">🌌 Galáxia = <b>festa + cura</b></span>
-        <span class="chip hero">💗 Heart Me = <b>câmera em você</b></span>
+        <div class="col"><h4>😇 HERÓIS — enchem a barra 🏆</h4><div class="row">
+        <span class="chip hero">🎮 GG 1 = <b>fruta dourada</b></span>
+        <span class="chip hero">💗 Heart Me 1 = <b>festa + câmera em você</b></span>
+        <span class="chip hero">🫶 Mãos coração 5 = <b>escudo</b></span>
+        <span class="chip hero">🦖 Mini dino 10 = <b>cresce</b></span>
+        <span class="chip hero">❤️ Coração 10 = <b>cura</b></span>
+        <span class="chip hero">💖 Escudo do Amor 10 = <b>escudo x2</b></span>
+        <span class="chip hero">🌸 Perfume 20 = <b>limpa espinhos</b></span>
+        <span class="chip hero">🦫 Capivara 30 = <b>entra na arena, cura + cresce</b></span>
+        <span class="chip hero">💐 Buquê 30 = <b>chuva de flores/frutas</b></span>
+        <span class="chip hero">🕊️ Grou de papel 99 = <b>chuva de frutas</b></span>
+        <span class="chip hero">💋 Beijo 150 = <b>turbo + cura</b></span>
+        <span class="chip hero">👑 Coroa 199 = <b>cresce + escudo</b></span>
+        <span class="chip hero">🦢 Cisne 699 = <b>limpa todos os perigos</b></span>
+        <span class="chip hero">🌌 Galáxia 1000 = <b>festa total</b></span>
         </div></div>
         <div class="col"><h4>😈 VILÕES — ela desvia!</h4><div class="row">
-        <span class="chip vill">🌹 Rosa = <b>espinhos na arena</b></span>
-        <span class="chip vill">🎵 TikTok = <b>distração: ela dança</b></span>
-        <span class="chip vill">🍩 Rosquinha = <b>bomba em 3s</b></span>
-        <span class="chip vill">🧢 Boné = <b>nuvem escura</b></span>
-        <span class="chip vill">🎉 Confete = <b>tempestade lenta</b></span>
-        <span class="chip vill">💸 Pistola = <b>chuva de 5 bombas</b></span>
+        <span class="chip vill">🌹 Rosa 1 = <b>espinhos na arena</b></span>
+        <span class="chip vill">😉 Piscadinha 1 = <b>distração</b></span>
+        <span class="chip vill">🍩 Rosquinha 30 = <b>bomba em 3s</b></span>
+        <span class="chip vill">⚽ Bola de Futebol 39 = <b>bola quicando</b></span>
+        <span class="chip vill">🤠 Chapéu e Bigode 99 = <b>nuvem escura</b></span>
+        <span class="chip vill">🐌 Câmera lenta 10 = <b>desacelera</b></span>
+        <span class="chip vill">🎉 Confete 100 = <b>tempestade lenta</b></span>
+        <span class="chip vill">💸 Pistola 500 = <b>chuva de 5 bombas</b></span>
+        <span class="chip vill">☄️ Chuva de estrelas 1000 = <b>meteoros</b></span>
         <span class="chip vill">🦁 Leão = <b>bomba gigante</b></span>
-        <span class="chip">⚠️ Encostar/explosão = <b>machuca. Escudo bloqueia</b></span>
+        <span class="chip">🏆 Barra cheia = <b>heróis vencem</b> • ❤️ vida zero = <b>vilões vencem</b></span>
         </div></div>
       </div>
     </div>
@@ -190,12 +200,12 @@
     <button data-ev="chat:turbo">💬 turbo</button>
     <button data-ev="like">❤️ 25 likes</button>
     <button data-ev="gift:GG">🎮 GG 1</button><button data-ev="gift:Rosa">🌹 Rosa 1</button>
-    <button data-ev="gift:TikTok">🎵 TikTok 1</button><button data-ev="gift:Mini Dino">🦖 Dino 30</button>
-    <button data-ev="gift:Heart Me">💗 Heart Me</button>
-    <button data-ev="gift:Donut">🍩 Donut 30</button>
-    <button data-ev="gift:Confete">🎉 Confete 100</button>
-    <button data-ev="gift:Galáxia">🌌 Galáxia 1000</button>
-    <button data-ev="gift:Leão">🦁 Leão</button><button data-ev="gift:Boné">🧢 Boné 99</button><button data-ev="gift:Pistola de dinheiro">💸 Pistola 500</button><button data-ev="gift:Cisne">🦢 Cisne 699</button><button data-ev="gift:Garça de papel">🕊️ Garça 99</button>
+    <button data-ev="gift:Heart Me">💗 Heart Me 1</button><button data-ev="gift:Piscadinha">😉 Piscadinha 1</button>
+    <button data-ev="gift:Mãos fazendo coração">🫶 Mãos coração 5</button><button data-ev="gift:Mini dino">🦖 Mini dino 10</button>
+    <button data-ev="gift:Capivara">🦫 Capivara 30</button><button data-ev="gift:Rosquinha">🍩 Rosquinha 30</button>
+    <button data-ev="gift:Bola de Futebol">⚽ Bola 39</button><button data-ev="gift:Confete">🎉 Confete 100</button>
+    <button data-ev="gift:Galáxia">🌌 Galáxia 1000</button><button data-ev="gift:Chuva de estrelas">☄️ Chuva estrelas 1000</button>
+    <button data-ev="gift:Leão">🦁 Leão</button><button data-ev="gift:Chapéu e Bigode">🤠 Chapéu 99</button><button data-ev="gift:Pistola de dinheiro">💸 Pistola 500</button><button data-ev="gift:Cisne">🦢 Cisne 699</button><button data-ev="gift:Grou de papel">🕊️ Grou 99</button>
     <button data-ev="follow">➕ Seguidor</button>
     <button data-ev="share">↗️ Compartilhar</button>
   </div>
@@ -213,7 +223,8 @@ const COLS=18, ROWS=26;
 let snake,dir,nextDir,food,golden=null,score,record=+localStorage.getItem('snakeLiveRecord')||0;
 let shield=0,turboUntil=0,energy=0,totalLikes=0,growPending=0,goldenUntil=0,partyUntil=0;
 let aliveSince=Date.now(),escapes=0,ghostUntil=0;
-let heroScore=0,villScore=0,battleEnds=Date.now()+180000,hp=100,MAX_HP=100,heroRounds=0,villRounds=0,deadUntil=0,roundOver=false,slowUntil=0,danceUntil=0,darkUntil=0,focusUntil=0,focusSlot=null,spotLight=null,spotRing=null;
+let heroScore=0,villScore=0,battleEnds=Date.now()+180000,hp=100,MAX_HP=100,heroWin=0,MAX_WIN=100,winPending=false,roundId=0,heroRounds=0,villRounds=0,deadUntil=0,roundOver=false,slowUntil=0,danceUntil=0,darkUntil=0,focusUntil=0,focusSlot=null,spotLight=null,spotRing=null;
+let capy=null,capyUntil=0; /* capivara heroína na arena */
 let demo=true,sound=false,waveUntil=0;
 let hazards=[],extraFruits=[]; /* perigos físicos dos vilões + frutas da chuva */
 const ranking=new Map();
@@ -222,7 +233,7 @@ function reset(){ /* só no carregamento — depois disso ela NUNCA morre nem re
   const N=IMM_CYCLE.length,i=IMM_INDEX.get('9,7'); /* fora do poço */
   snake=[0,1,2].map(k=>({...IMM_CYCLE[(i-k+N)%N]}));
   dir={x:snake[0].x-snake[1].x,y:snake[0].y-snake[1].y};nextDir=dir;
-  score=0;growPending=0;golden=null;shield=0;escapes=0;aliveSince=Date.now();hp=MAX_HP;deadUntil=0;roundOver=false;clearHazards();extraFruits=[];
+  score=0;growPending=0;golden=null;shield=0;escapes=0;aliveSince=Date.now();hp=MAX_HP;heroWin=0;winPending=false;capyUntil=0;if(capy)capy.visible=false;deadUntil=0;roundOver=false;clearHazards();extraFruits=[];
   placeFood();updateHud();}
 function freeCell(){
   const taken=new Set(snake.map(c=>c.x+','+c.y));
@@ -246,10 +257,21 @@ function updateHud(){
   document.getElementById('escapes').textContent=heroRounds+' x '+villRounds;
   const hf=document.getElementById('hpFill'),hl=document.getElementById('hpLabel');
   if(hf){hf.style.width=Math.max(0,hp)+'%';hf.style.background=hp>55?'linear-gradient(90deg,#22C55E,#A3E635)':hp>25?'linear-gradient(90deg,#F59E0B,#FACC15)':'linear-gradient(90deg,#DC2626,#FB7185)';}
-  if(hl)hl.textContent=(hp>25?'❤️':'💔')+' VIDA DA COBRA '+Math.max(0,Math.round(hp))+'/'+MAX_HP+(shield?' • 🛡️ escudo x'+shield:'');}
-function healSnake(n){if(roundOver||hp<=0)return;hp=Math.min(MAX_HP,hp+n);updateHud();}
+  if(hl)hl.textContent=(hp>25?'❤️':'💔')+' VIDA DA COBRA '+Math.max(0,Math.round(hp))+'/'+MAX_HP+(shield?' • 🛡️ escudo x'+shield:'');
+  const wf=document.getElementById('winFill'),wl=document.getElementById('winLabel');
+  if(wf)wf.style.width=Math.min(100,heroWin)+'%';
+  if(wl)wl.textContent='🏆 VITÓRIA DOS HERÓIS '+Math.floor(heroWin)+'/'+MAX_WIN;}
+function healSnake(n,win=n){if(roundOver||hp<=0)return;hp=Math.min(MAX_HP,hp+n);
+  heroWin=Math.min(MAX_WIN,heroWin+Math.max(0,win));updateHud();
+  if(heroWin>=MAX_WIN&&!winPending){winPending=true;setTimeout(heroVictory,650);}}
+function heroVictory(){if(roundOver||heroWin<MAX_WIN)return;roundOver=true;heroRounds++;
+  banner('🏆 HERÓIS VENCERAM! BARRA CHEIA! 🎉',true);
+  feed('🏆 VITÓRIA DOS HERÓIS — curas e frutas encheram a barra! Placar 😇 '+heroRounds+' x '+villRounds+' 😈');
+  snakeSay('A barra encheu! Os heróis venceram, obrigada por cada cura e cada fruta! 🏆🎉',2);
+  giftFx('🏆');musicMood('festa',9000);confettiBurst(90);audienceWave();cameraEvent('wide');updateHud();
+  setTimeout(()=>newRound(true),4500);}
 function damageSnake(n,user,label){
-  if(roundOver||hp<=0)return 0;
+  if(roundOver||hp<=0||n<=0)return 0;
   if(shield>0){shield--;feed('🛡️ Escudo bloqueou o dano '+label+'!');banner('🛡️ Escudo bloqueou '+label+'!');updateHud();return 0;}
   hp=Math.max(0,hp-n);flashUntil=Date.now()+450;flashColor='#FB7185';
   feed('💔 −'+n+' de vida ('+label+') → '+Math.round(hp)+'/'+MAX_HP);
@@ -264,12 +286,12 @@ function gameOver(user){
   musicMood('tensao',6000);cameraEvent('close');updateHud();
   setTimeout(()=>newRound(false),6000);}
 function newRound(heroWin){
-  roundOver=false;deadUntil=0;heroScore=0;villScore=0;battleEnds=Date.now()+180000;
+  roundId++;roundOver=false;deadUntil=0;heroScore=0;villScore=0;battleEnds=Date.now()+180000;
   const go=document.getElementById('gameOver');if(go)go.classList.remove('show');
   reset();battleAdd(true,0);
-  banner(heroWin?'😇 HERÓIS VENCERAM! Nova rodada!':'🐍 Ela reviveu! Nova rodada, heróis x vilões!');
-  feed('🔄 Nova rodada: vida cheia, 3 minutos no relógio. Placar 😇 '+heroRounds+' x '+villRounds+' 😈');
-  snakeSay(heroWin?'Sobrevivi! Os heróis venceram, obrigada! Nova rodada, gente! 😇':'Voltei! Vida cheia. Heróis, dessa vez me protejam, tá? 🐍',2);
+  banner(heroWin?'🏆 HERÓIS VENCERAM! Nova rodada!':'🐍 Ela reviveu! Nova rodada, heróis x vilões!');
+  feed('🔄 Nova rodada: vida cheia e barra de vitória zerada. Placar 😇 '+heroRounds+' x '+villRounds+' 😈');
+  snakeSay(heroWin?'Nova rodada, heróis! Encham minha barra de novo, tá? 🏆':'Voltei! Vida cheia. Heróis, dessa vez me protejam, tá? 🐍',2);
   confettiBurst(50);audienceWave();updateHud();}
 
 /* Perigos físicos: penalidade de caminho (ela tenta desviar) + teste de toque */
@@ -441,9 +463,9 @@ function move(){
   const ev=immortalStep(state,requested);
   snake=state.snake;dir=state.dir;nextDir=dir;growPending=state.growPending;shield=state.shield;
   score=Math.max(0,score+ev.pointsDelta);
-  if(ev.ate){healSnake(1);burst(snake[0],'#D946EF');dust(snake[0],14);beep(660,.08);placeFood();fruitsEaten++;
+  if(ev.ate){healSnake(1,2);burst(snake[0],'#D946EF');dust(snake[0],14);beep(660,.08);placeFood();fruitsEaten++;
     if(fruitsEaten%9===0)snakeSay(pick(['Nhac! Mais uma fruta 🍎','Delícia! Tô crescendo 🐍','Essa fruta tava perfeita ✨']),0);}
-  if(ev.ateGolden){healSnake(5);golden=null;burst(snake[0],'#FACC15',26);beep(990,.15);banner('⭐ Fruta dourada! +50');
+  if(ev.ateGolden){healSnake(5,6);golden=null;burst(snake[0],'#FACC15',26);beep(990,.15);banner('⭐ Fruta dourada! +50');
     snakeSay('FRUTA DOURADA! +50, que delícia ⭐🐍',2);}
   if(ev.escaped){escapes++;ghostUntil=Date.now()+2000;burst(snake[0],'#22D3EE',30);beep(440,.2,'triangle');
     banner(ev.shieldUsed?'🛡️ Escudo + modo fantasma: ela continua!':'👻 Modo fantasma! Encolheu e continua viva!');
@@ -451,7 +473,7 @@ function move(){
     snakeSay(pick(['Quase me enrolei! Modo fantasma e sigo viva 👻🛡️','Ufa! Escapei do meu próprio corpo de novo 🐍✨']),2);}
   if(ev.shed){snakeSay('Troca de pele! Tô novinha e +100 pontos 🐍✨',2);banner('🐍 Troca de pele! +100 e segue o jogo');feed('🐍 Tamanho máximo: troca de pele, +100 pontos');burst(snake[0],'#FACC15',30);beep(880,.25);}
   const ei=extraFruits.findIndex(f=>f.x===snake[0].x&&f.y===snake[0].y);
-  if(ei>=0){extraFruits.splice(ei,1);healSnake(2);score+=15;growPending+=1;burst(snake[0],'#FACC15',18);beep(820,.1);feed('🍎 Fruta da chuva comida! +15');}
+  if(ei>=0){extraFruits.splice(ei,1);healSnake(2,3);score+=15;growPending+=1;burst(snake[0],'#FACC15',18);beep(820,.1);feed('🍎 Fruta da chuva comida! +15');}
   updateHazards();
   const dk=dir.x+','+dir.y;
   if(prevDirKey&&dk!==prevDirKey)dust(snake[Math.min(snake.length-1,2)],8); /* poeira na curva */
@@ -587,13 +609,36 @@ function hazardMesh(h){
       bit.position.set(Math.cos(a)*r,.4+Math.random()*2.2,Math.sin(a)*r);
       bit.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);g.add(bit);}
     g.userData.spin=true;}
+  else if(h.kind==='meteor'){
+    const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.52,0),
+      new THREE.MeshStandardMaterial({color:0x4A2C1A,roughness:.9,emissive:0xB45309,emissiveIntensity:.55,flatShading:true}));
+    rock.castShadow=true;g.add(rock);g.userData.meteor=rock;
+    const flame=new THREE.Mesh(new THREE.ConeGeometry(.42,1.7,12),
+      new THREE.MeshBasicMaterial({color:0xF97316,transparent:true,opacity:.75,depthWrite:false}));
+    flame.position.set(.45,.85,-.45);flame.rotation.z=-.7;flame.rotation.x=.7;g.add(flame);g.userData.flame=flame;}
+  else if(h.kind==='ball'){
+    const ball=new THREE.Group();
+    const core=new THREE.Mesh(new THREE.SphereGeometry(.55,22,16),mat(0xF8FAFC,.35));
+    core.castShadow=true;ball.add(core);
+    for(let i=0;i<9;i++){const patch=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),mat(0x111827,.5));
+      const a=i/9*Math.PI*2;patch.position.set(Math.cos(a)*.48,Math.sin(i*2.4)*.34,Math.sin(a)*.48);patch.scale.set(1,.55,1);ball.add(patch);}
+    ball.position.y=.55;g.add(ball);g.userData.ball=ball;}
+  else if(h.kind==='slow'){
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(h.radius*.82,24,14),
+      new THREE.MeshPhysicalMaterial({color:0x38BDF8,transparent:true,opacity:.18,roughness:.08,clearcoat:1,depthWrite:false}));
+    dome.scale.y=.55;dome.position.y=.35;g.add(dome);
+    const clock=new THREE.Group();
+    const face=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,8,32),mat(0xE0F2FE,.3));clock.add(face);
+    const hand1=new THREE.Mesh(new THREE.BoxGeometry(.07,.48,.05),mat(0x0369A1,.3));hand1.position.y=.2;clock.add(hand1);
+    const hand2=new THREE.Mesh(new THREE.BoxGeometry(.4,.07,.05),mat(0x0369A1,.3));hand2.position.x=.16;clock.add(hand2);
+    clock.position.y=1.55;g.add(clock);g.userData.clock=clock;}
   g.position.set(w.x,0,w.z);scene.add(g);return g;}
 function spawnHazard(kind,user,label,opts={}){
   const cell=opts.cell||hazardCell();if(!cell)return null;
   const now=Date.now();
   const h={kind,cell,user,label,radius:opts.radius??1.2,dmg:opts.dmg??6,
     born:now,expires:now+(opts.life??12000),explodeAt:opts.fuse?now+opts.fuse:0,
-    sugar:!!opts.sugar,nextHit:0,group:null};
+    sugar:!!opts.sugar,vx:opts.vx||0,vz:opts.vz||0,nextHit:0,group:null};
   h.group=hazardMesh(h);hazards.push(h);
   burst(cell,kind==='bomb'?'#EF4444':'#F97316',16);dust(cell,10);
   return h;}
@@ -606,7 +651,7 @@ function clearHazards(){
 function explodeHazard(h){
   burst(h.cell,'#F97316',42);burst(h.cell,'#EF4444',30);dust(h.cell,26);beep(140,.5,'sawtooth');
   const hit=hazardHit(snake,h);
-  feed('💥 '+(h.sugar?'Bomba de açúcar':h.radius>3?'BOMBA GIGANTE':'Bomba')+' explodiu'+(hit?' e pegou ela!':' — ela desviou!'));
+  feed('💥 '+(h.kind==='meteor'?'Meteoro caiu':h.sugar?'Bomba de açúcar':h.radius>3?'BOMBA GIGANTE':'Bomba')+' e '+(hit?'pegou ela!':'ela desviou!'));
   if(hit)damageSnake(h.dmg,h.user,'explosão '+h.label);
   else snakeSay('Ufa! Desviei da explosão, vilões! 💥🐍',1);
   removeHazard(h);}
@@ -614,6 +659,11 @@ function updateHazards(){
   if(!snake||!snake.length||roundOver)return;
   const now=Date.now();
   for(const h of [...hazards]){
+    if(h.kind==='ball'){h.cell.x+=h.vx*.12;h.cell.y+=h.vz*.12;
+      if(h.cell.x<1||h.cell.x>COLS-2)h.vx*=-1;
+      if(h.cell.y<1||h.cell.y>ROWS-2)h.vz*=-1;
+      h.cell.x=Math.max(1,Math.min(COLS-2,h.cell.x));h.cell.y=Math.max(1,Math.min(ROWS-2,h.cell.y));
+      if(isWellCell(h.cell)){h.vx*=-1;h.vz*=-1;h.cell.x+=h.vx*.24;h.cell.y+=h.vz*.24;}}
     if(h.explodeAt&&now>=h.explodeAt){explodeHazard(h);continue;}
     if(now>=h.expires){feed('✨ O perigo '+h.label+' sumiu da arena');removeHazard(h);continue;}
     if(h.kind!=='bomb'&&now>=h.nextHit&&hazardHit(snake,h)){
@@ -621,6 +671,8 @@ function updateHazards(){
       if(h.kind==='cloud')darkUntil=Math.max(darkUntil,now+1500);
       if(h.kind==='confetti')slowUntil=Math.max(slowUntil,now+1800);
       if(h.kind==='thorn')slowUntil=Math.max(slowUntil,now+1200);
+      if(h.kind==='slow'){slowUntil=Math.max(slowUntil,now+2600);feed('🐌 Câmera lenta pegou ela — ficou devagar!');}
+      if(h.kind==='ball')slowUntil=Math.max(slowUntil,now+900);
       damageSnake(h.dmg,h.user,h.label);
       if(h.kind==='thorn')removeHazard(h);}}}
 setInterval(updateHazards,120);
@@ -636,12 +688,64 @@ function renderExtraFruits(t){
     g.position.set(w.x,(1-age)*4.5+Math.abs(Math.sin(t*3+i))*.22,w.z);
     g.rotation.y=t*1.6+i;});
   for(const h of hazards){if(!h.group)continue;
+    const hw=gridToWorld(h.cell);h.group.position.set(hw.x,0,hw.z);
     const total=(h.explodeAt||h.expires)-h.born,left=Math.max(0,((h.explodeAt||h.expires)-Date.now())/total);
+    if(h.group.userData.meteor){const k=1-left;h.group.userData.meteor.position.y=7*(1-k)+.55;
+      h.group.userData.meteor.rotation.set(t*3,t*4,0);
+      if(h.group.userData.flame){h.group.userData.flame.position.y=7*(1-k)+1.35;
+        h.group.userData.flame.scale.setScalar(1+Math.sin(t*16)*.25);}}
+    if(h.group.userData.ball){h.group.userData.ball.position.y=.55+Math.abs(Math.sin(t*5.2))*.85;
+      h.group.userData.ball.rotation.x=t*4;h.group.userData.ball.rotation.z=t*2.7;}
+    if(h.group.userData.clock){h.group.userData.clock.rotation.y=t*1.4;
+      h.group.userData.clock.position.y=1.55+Math.sin(t*2.2)*.12;}
     if(h.group.userData.disc)h.group.userData.disc.scale.setScalar(Math.max(.05,left));
     if(h.group.userData.ring)h.group.userData.ring.material.opacity=.55+Math.abs(Math.sin(t*6))*.45;
     if(h.group.userData.spark)h.group.userData.spark.scale.setScalar(1+Math.sin(t*18)*.7);
     if(h.group.userData.body&&h.explodeAt){const s=1+Math.sin(t*(4+(1-left)*14))*.06;h.group.userData.body.scale.setScalar(s);}
     if(h.group.userData.spin)h.group.rotation.y=t*1.8;}}
+
+/* ===== CAPIVARA heroína: aparece na arena e acompanha a cobra ===== */
+function spawnCapybara(){
+  capyUntil=Date.now()+14000;
+  if(!renderer||!scene)return;
+  if(!capy){
+    capy=new THREE.Group();
+    const fur=new THREE.MeshStandardMaterial({color:0x8A5A33,roughness:.95});
+    const furDark=new THREE.MeshStandardMaterial({color:0x6B4226,roughness:.95});
+    const body=new THREE.Mesh(new THREE.SphereGeometry(.78,24,18),fur);
+    body.scale.set(1.35,.82,.92);body.position.y=.72;body.castShadow=true;capy.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.48,22,16),fur);
+    head.scale.set(1.08,.92,.9);head.position.set(1.02,.88,0);head.castShadow=true;capy.add(head);
+    const snout=new THREE.Mesh(new THREE.SphereGeometry(.34,18,12),furDark);
+    snout.scale.set(1.05,.72,.88);snout.position.set(1.42,.76,0);capy.add(snout);
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),
+      new THREE.MeshStandardMaterial({color:0x2B1B12,roughness:.6}));
+    nose.scale.set(.65,.55,1.25);nose.position.set(1.74,.82,0);capy.add(nose);
+    [-1,1].forEach(side=>{
+      const ear=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),furDark);
+      ear.scale.set(.75,1,.45);ear.position.set(.82,1.3,side*.3);capy.add(ear);
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),
+        new THREE.MeshPhysicalMaterial({color:0x160D08,roughness:.1,clearcoat:1}));
+      eye.position.set(1.28,1.02,side*.34);capy.add(eye);
+      [-.62,.62].forEach(x=>{
+        const leg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.58,10),furDark);
+        leg.position.set(x,.3,side*.43);leg.castShadow=true;leg.userData.leg=true;capy.add(leg);});});
+    scene.add(capy);}
+  const hw=gridToWorld(snake[0]);
+  capy.position.set(hw.x-dir.y*2.2,0,hw.z+dir.x*2.2);
+  capy.visible=true;burst(snake[0],'#FACC15',24);}
+function updateCapybara(t){
+  if(!capy)return;
+  if(Date.now()>=capyUntil||roundOver){capy.visible=false;return;}
+  capy.visible=true;
+  const hw=gridToWorld(snake[0]);
+  let tx=hw.x-dir.y*2.3,tz=hw.z+dir.x*2.3;
+  const wd=Math.hypot(tx,tz);if(wd<3.4&&wd>.01){tx*=3.4/wd;tz*=3.4/wd;} /* fora do poço */
+  const dx=tx-capy.position.x,dz=tz-capy.position.z,dist=Math.hypot(dx,dz);
+  capy.position.x+=dx*.045;capy.position.z+=dz*.045;
+  capy.position.y=Math.abs(Math.sin(t*7))*.07;
+  if(dist>.25)capy.rotation.y=Math.atan2(-dz,dx);
+  capy.children.forEach((o,i)=>{if(o.userData.leg)o.rotation.z=Math.sin(t*9+i*1.7)*.38;});}
 
 /* ===== Efeitos espetaculares dos presentes ===== */
 function floatIcon(emoji){
@@ -1297,12 +1401,12 @@ function render3D(alpha){
   }
   /* cabeça orientada pela direção */
   const hp=pts[0];
-  headGroup.position.set(hp.x,roundOver?.34:.82+Math.sin(t*5.2)*.07,hp.z);
+  headGroup.position.set(hp.x,hp<=0?.34:.82+Math.sin(t*5.2)*.07,hp.z);
   headGroup.rotation.x=-.24+Math.sin(t*3.1)*.06; /* balanço da cabeça */
   headGroup.rotation.y=Math.atan2(dir.x,dir.y)+Math.sin(t*2.3)*.07;
-  headGroup.rotation.z=roundOver?.9:Math.sin(t*4.1)*.05;
+  headGroup.rotation.z=hp<=0?.9:Math.sin(t*4.1)*.05;
   const flick=(Math.sin(t*1.7)>.35)?1:.08; /* língua entra e sai */
-  tongue.scale.z=flick;tongue.visible=!roundOver&&flick>.2;
+  tongue.scale.z=flick;tongue.visible=hp>0&&flick>.2;
   tongue.rotation.y=Math.sin(t*13)*.28; /* língua tremendo */
   if(t-lastDustAt>.38){lastDustAt=t; /* poeira do deslize */
     dust(snake[Math.min(snake.length-1,3)],3);}
@@ -1325,7 +1429,7 @@ function render3D(alpha){
       g.userData.glow.scale.set(pulse,pulse,1);
       g.userData.glow.material.opacity=.6+Math.sin(t*5+ph)*.25;}
     const ring=g.getObjectByName('ring');if(ring)ring.rotation.z=t*2.6;};
-  place(appleGroup,food,0);place(goldenGroup,golden,2.1);renderExtraFruits(t);
+  place(appleGroup,food,0);place(goldenGroup,golden,2.1);renderExtraFruits(t);updateCapybara(t);
   /* partículas de explosão */
   for(const b of burstPool){
     if(b.life<=0){b.mesh.visible=false;continue;}
@@ -1626,12 +1730,12 @@ function snakeBrainReply(user,rawText){
     `Me chama de Snake, ${name}. Herói me cura, vilão me machuca, acredita? ⚔️`]);
   if(has('quantos pontos','pontos','placar','score'))return pick([
     `Tô com ${score} pontos, ${name}! E subindo 🚀`,
-    `${score} pontinhos, ${name}. Manda uma rosa que vira fruta dourada ⭐`]);
+    `${score} pontinhos, ${name}. GG vira fruta dourada, Capivara me cura ⭐`]);
   if(has('tamanho','quantos metros','ta grande'))return
     `Já tô com ${snake.length} de tamanho, ${name}! E não paro de crescer 🐍`;
   if(has('linda','lindo','amei','top','maravilhosa','incrivel','boa cobra','parabens','gostei'))return pick([
     `Awn, obrigada, ${name}! Você que é top 💜`,
-    `Assim eu fico tímida, ${name}… manda uma rosa pra comemorar 🌹`,
+    `Assim eu fico tímida, ${name}… manda um GG pra comemorar 🎮`,
     `Valeu, ${name}! Fica na live que eu te impressiono mais ✨`]);
   if(has('fruta'))return pick([
     `Fruta a caminho, ${name}! Obrigada 🍎`,
@@ -1640,14 +1744,14 @@ function snakeBrainReply(user,rawText){
     `Turbooo! Segura, ${name}! 🚀`,
     `Acelerando, ${name}! Você é demais 🚀💨`]);
   if(has('rosa','presente','coroa','foguete','coracao'))return
-    `Presente eu amo, ${name}! GG vira fruta dourada, Rosa de vilão joga espinhos, Galáxia é festa total 🌹🌌`;
+    `Presente eu amo, ${name}! GG e Capivara são heróis, Rosa e Rosquinha são vilões, Galáxia é festa e Chuva de estrelas é meteoro 🌹🌌☄️`;
   if(has('tchau','fui','vou sair'))return
     `Tchau, ${name}! Volta logo, vou estar viva te esperando 🐍💜`;
   if(has('obrigad','valeu'))return pick([
     `Imagina, ${name}! Eu que agradeço a companhia 💜`,
     `Por nada, ${name}! Fica mais um pouquinho ✨`]);
   if(has('ajuda','como funciona','o que voce faz','como joga'))return
-    `${name}, eu caço fruta sozinha! Heróis me curam e vilões tiram minha vida. Se zerar, é game over! 🎁`;
+    `${name}, eu caço fruta sozinha! Heróis enchem minha barra de vitória, vilões zeram minha vida! 🎁🏆`;
   if(has('morre','morrer','morte'))return
     `Morrer eu posso sim, ${name}, se os vilões zerarem minha vida! Me protege? 💔`;
   if(has('fome','comer','comida'))return
@@ -1658,10 +1762,10 @@ function snakeBrainReply(user,rawText){
     `Adorei te ver falando, ${name}! Fica na live comigo 💜`,
     `${name}, você já mandou seus likes hoje? Enche minha energia ⚡`]);}
 const AMBIENT_LINES=[
-  'Heróis mandam GG 🎮, vilões mandam Rosa 🌹 — de que lado você tá?',
+  'Heróis mandam GG e Capivara 🎮🦫, vilões mandam Rosa e Rosquinha 🌹🍩 — de que lado você tá?',
   'Quem chegou agora, fala um oi pra mim! 🐍💜',
   'Likes enchem minha energia e ativam o turbo ⚡',
-  'Minha vida tá na barra aí em cima, gente. Vilão joga perigo na arena, eu desvio; herói cura 🌹🎮',
+  'Duas barras aí em cima: herói enche a de vitória 🏆, vilão tenta zerar minha vida ❤️',
   'Digita FRUTA no chat pra trocar minha comidinha de lugar 🍎',
   'Compartilha a live que eu ganho fruta bônus ↗️⭐',
   'Tô de olho nessa fruta… ela não escapa 🐍🍎',
@@ -1672,20 +1776,30 @@ function ambientLoop(){
 
 
 /* ===== Presentes REAIS do TikTok (nome pt/en + moedas) ===== */
-const GIFTS=[
- ['heart me','Heart Me',1,'💗'],['mini dino','Mini Dino',30,'🦖'],['dino','Mini Dino',30,'🦖'],
- ['rosquinha','Rosquinha',30,'🍩'],['bone','Boné',99,'🧢'],['cap','Boné',99,'🧢'],
- ['pistola de dinheiro','Pistola de dinheiro',500,'💸'],['money gun','Pistola de dinheiro',500,'💸'],
- ['universo tiktok','Universo TikTok',44999,'🌠'],['tiktok universe','Universo TikTok',44999,'🌠'],
- ['coracao com as maos','Coração com as mãos',100,'🫶'],['hand heart','Coração com as mãos',100,'🫶'],
+const GIFTS=[ /* ordem importa: nome específico antes do genérico */
+ ['chuva de estrelas','Chuva de estrelas',1000,'☄️'],['chuva de estrela','Chuva de estrelas',1000,'☄️'],
+ ['meteor shower','Chuva de estrelas',1000,'☄️'],['star rain','Chuva de estrelas',1000,'☄️'],
+ ['maos fazendo coracao','Mãos fazendo coração',5,'🫶'],['maos em coracao','Mãos fazendo coração',5,'🫶'],
+ ['coracao com as maos','Coração com as mãos',100,'🫶'],['hand heart','Mãos fazendo coração',5,'🫶'],
  ['coracao com os dedos','Coração com os dedos',5,'🫰'],['finger heart','Coração com os dedos',5,'🫰'],
- ['garca de papel','Garça de papel',99,'🕊️'],['paper crane','Garça de papel',99,'🕊️'],
+ ['escudo do amor','Escudo do Amor',10,'💖'],['love shield','Escudo do Amor',10,'💖'],
+ ['camera lenta','Câmera lenta',10,'🐌'],['slow motion','Câmera lenta',10,'🐌'],
+ ['bola de futebol','Bola de Futebol',39,'⚽'],['soccer ball','Bola de Futebol',39,'⚽'],['football','Bola de Futebol',39,'⚽'],
+ ['chapeu e bigode','Chapéu e Bigode',99,'🤠'],['hat and mustache','Chapéu e Bigode',99,'🤠'],
+ ['grou de papel','Grou de papel',99,'🕊️'],['garca de papel','Garça de papel',99,'🕊️'],['paper crane','Grou de papel',99,'🕊️'],
+ ['buque de flores','Buquê de flores',30,'💐'],['flower bouquet','Buquê de flores',30,'💐'],['buque','Buquê de flores',30,'💐'],
+ ['capivara','Capivara',30,'🦫'],['capybara','Capivara',30,'🦫'],
+ ['piscadinha','Piscadinha',1,'😉'],['wink','Piscadinha',1,'😉'],
+ ['heart me','Heart Me',1,'💗'],['mini dino','Mini Dino',10,'🦖'],['dino','Mini Dino',10,'🦖'],
+ ['rosquinha','Rosquinha',30,'🍩'],['donut','Rosquinha',30,'🍩'],['doughnut','Rosquinha',30,'🍩'],
+ ['pistola de dinheiro','Pistola de dinheiro',500,'💸'],['money gun','Pistola de dinheiro',500,'💸'],
  ['pequena coroa','Pequena coroa',99,'👑'],['small crown','Pequena coroa',99,'👑'],
  ['coroa tiktok','Coroa TikTok',299,'👑'],['tiktok crown','Coroa TikTok',299,'👑'],
+ ['universo tiktok','Universo TikTok',44999,'🌠'],['tiktok universe','Universo TikTok',44999,'🌠'],
  ['jato privado','Jato privado',4888,'🛩️'],['private jet','Jato privado',4888,'🛩️'],
  ['rosa','Rosa',1,'🌹'],['rose','Rosa',1,'🌹'],['gg','GG',1,'🎮'],['tiktok','TikTok',1,'🎵'],
- ['perfume','Perfume',20,'🌸'],['donut','Donut',30,'🍩'],['doughnut','Donut',30,'🍩'],
- ['confete','Confete',100,'🎉'],['confetti','Confete',100,'🎉'],
+ ['perfume','Perfume',20,'🌸'],['confete','Confete',100,'🎉'],['confetti','Confete',100,'🎉'],
+ ['beijo','Beijo',150,'💋'],['kiss','Beijo',150,'💋'],
  ['cisne','Cisne',699,'🦢'],['swan','Cisne',699,'🦢'],
  ['galaxia','Galáxia',1000,'🌌'],['galaxy','Galáxia',1000,'🌌'],
  ['fogos','Fogos',1088,'🎆'],['fireworks','Fogos',1088,'🎆'],
@@ -1693,20 +1807,20 @@ const GIFTS=[
  ['falcao','Falcão',10999,'🦅'],['falcon','Falcão',10999,'🦅'],
  ['foguete','Foguete',20000,'🚀'],['rocket','Foguete',20000,'🚀'],
  ['leao','Leão',29999,'🦁'],['lion','Leão',29999,'🦁'],
+ ['bone','Boné',99,'🧢'],['cap','Boné',99,'🧢'],
  ['universo','Universo TikTok',44999,'🌠'],['universe','Universo TikTok',44999,'🌠'],
- ['coroa','Pequena coroa',99,'👑'],['crown','Pequena coroa',99,'👑'],
- ['coracao','Coração com os dedos',5,'🫰'],['heart','Coração com os dedos',5,'🫰']];
-const GIFT_FEM=new Set(['Rosa','Garça de papel','Pequena coroa','Coroa TikTok','Galáxia','Baleia','Rosquinha','Pistola de dinheiro']);
+ ['coroa','Coroa',199,'👑'],['crown','Coroa',199,'👑'],
+ ['coracao','Coração',10,'❤️'],['heart','Coração',10,'❤️']];
+const GIFT_FEM=new Set(['Rosa','Garça de papel','Pequena coroa','Coroa','Coroa TikTok','Galáxia','Baleia','Rosquinha','Pistola de dinheiro','Capivara','Chuva de estrelas','Piscadinha','Câmera lenta','Bola de Futebol']);
 function resolveGift(data){
   const g=normalize(data.gift||data.giftName||data.gift_name||'');
   const hit=GIFTS.find(([k])=>k.length<=2?g===k:(g===k||g.includes(k)));
   const coins=+(data.coins||data.diamondCount||data.giftCoins||data.value)||(hit?hit[2]:1);
   return{label:hit?hit[1]:(data.gift||data.giftName||'Presente'),emoji:hit?hit[3]:'🎁',coins};}
-const VILLAINS=new Set(['Rosa','TikTok','Donut','Rosquinha','Boné','Confete','Leão','Pistola de dinheiro']);
+const VILLAINS=new Set(['Rosa','TikTok','Piscadinha','Rosquinha','Bola de Futebol','Chapéu e Bigode','Boné','Câmera lenta','Confete','Pistola de dinheiro','Chuva de estrelas','Leão']);
 function battleAdd(hero,pts){if(hero)heroScore+=pts;else villScore+=pts;
-  const h=document.getElementById('heroScore'),v=document.getElementById('villScore'),f=document.getElementById('heroFill');
-  if(h)h.textContent=heroScore;if(v)v.textContent=villScore;
-  if(f)f.style.width=(heroScore+villScore?heroScore/(heroScore+villScore)*100:50)+'%';}
+  const h=document.getElementById('heroScore'),v=document.getElementById('villScore');
+  if(h)h.textContent=heroScore;if(v)v.textContent=villScore;updateHud();}
 setInterval(()=>{if(roundOver||Date.now()<battleEnds)return;
   heroRounds++; /* sobreviveu os 3 min com vida: heróis vencem */
   banner('😇 HERÓIS VENCERAM A RODADA! Ela sobreviveu!');
@@ -1724,10 +1838,11 @@ function focusViewer(user,heart){
   musicMood('festa',9000);confettiBurst(48);audienceWave();
   for(let i=0;i<4;i++)setTimeout(()=>giftFx(pick(['💗','🎉','✨','❤️'])),i*300);}
 function applyGift(user,data){
-  const{label,emoji,coins}=resolveGift(data),now=Date.now();
+  const{label,emoji,coins}=resolveGift(data),now=Date.now(),rid=roundId;
   const art=GIFT_FEM.has(label)?'pela':'pelo',de=deNome(user);
   const hero=!VILLAINS.has(label);
   let efeito,fala,pts=Math.max(5,Math.round(Math.log10(coins+1)*40));
+  const fruitRain=n=>{for(let i=0;i<n;i++){const c=freeCell();if(c)extraFruits.push({...c,born:Date.now()+i*140});}};
   if(label==='Heart Me'){efeito='FESTA + câmera em você';pts=30;
     fala=`HEART ME ${de}! Olha você na câmera, obrigada pelo carinho 💗🎉`;focusViewer(user,true);}
   else if(label==='GG'){golden=freeCell();efeito='fruta dourada (herói)';
@@ -1736,36 +1851,85 @@ function applyGift(user,data){
     efeito='espinhos na arena — desvia, Snake! (vilão)';
     fala=`${prettyName(user)} jogou espinhos na arena! Vou desviar, gente… 🌹⚠️`;
     for(let i=0;i<3;i++)setTimeout(()=>giftFx('🌵'),i*250);}
+  else if(label==='Piscadinha'){danceUntil=now+1500;slowUntil=now+1500;flashColor='#F9A8D4';flashUntil=now+700;
+    efeito='distração: ela pisca, para e dança (vilão)';
+    fala=`Ai, uma piscadinha ${de}! Fiquei tímida, parei tudo… 😉💗`;
+    for(let i=0;i<3;i++)setTimeout(()=>giftFx('😉'),i*350);}
   else if(label==='TikTok'){danceUntil=now+2200;efeito='distração: ela para e dança, sem dano (vilão)';
     fala=`Opa, musiquinha ${de}! Não resisti, vou dançar um pouquinho 🎵💃`;
     for(let i=0;i<3;i++)setTimeout(()=>giftFx('🎵'),i*400);}
+  else if(label==='Mãos fazendo coração'||label==='Coração com os dedos'){shield++;
+    efeito='escudo (herói)';fala=`Obrigada ${art} ${label} ${de}! Ganhei um escudo 🫶🛡️`;}
   else if(label==='Mini Dino'){growPending+=3;score+=30;efeito='cresce +3 (herói)';
     fala=`Um Mini Dino ${de}! Cresci +3, obrigada 🦖🐍`;}
-  else if(label==='Donut'||label==='Rosquinha'){spawnHazard('bomb',user,'bomba de açúcar',{radius:2.3,dmg:14,fuse:3000,sugar:true});
+  else if(label==='Coração'){golden=golden||freeCell();efeito='cura + fruta dourada (herói)';
+    fala=`Obrigada pelo Coração, ${prettyName(user)}! Me senti amada e curada ❤️🐍`;
+    for(let i=0;i<4;i++)setTimeout(()=>giftFx('❤️'),i*250);}
+  else if(label==='Escudo do Amor'){shield+=2;efeito='escudo forte x2 (herói)';
+    fala=`Escudo do Amor ${de}! Dois escudos, vilões vão ter trabalho 💖🛡️`;}
+  else if(label==='Câmera lenta'){spawnHazard('slow',user,'bolha de câmera lenta',{radius:2.5,dmg:0,life:9000});
+    efeito='bolha de câmera lenta na arena (vilão)';
+    fala=`Câmera lenta ${de}! Se eu entrar naquela bolha, fico devagarinha 🐌🫧`;giftFx('🐌');}
+  else if(label==='Perfume'){const before=hazards.length;
+    [...hazards].filter(h=>['thorn','cloud','confetti'].includes(h.kind)).forEach(removeHazard);
+    golden=freeCell();efeito='perfume limpou '+(before-hazards.length)+' perigo(s) leve(s) (herói)';
+    fala=`Que perfume bom, ${prettyName(user)}! Espinhos e nuvem sumiram daqui 🌸✨`;
+    for(let i=0;i<4;i++)setTimeout(()=>giftFx('🌸'),i*250);}
+  else if(label==='Capivara'){spawnCapybara();growPending+=3;score+=60;
+    efeito='a capivara entrou na arena, cura + cresce (herói)';
+    fala=`A CAPIVARA ${de} chegou! Ela vai me acompanhar na arena, obrigada 🦫💚`;
+    confettiBurst(36);audienceWave();}
+  else if(label==='Buquê de flores'){fruitRain(4);growPending+=2;score+=45;
+    efeito='chuva de flores e frutas (herói)';
+    fala=`Obrigada pelo Buquê, ${prettyName(user)}! Flores e frutas caindo pra mim 💐🍎`;
+    for(let i=0;i<5;i++)setTimeout(()=>giftFx(pick(['💐','🌸','🌹'])),i*220);}
+  else if(label==='Rosquinha'){spawnHazard('bomb',user,'bomba de açúcar',{radius:2.3,dmg:14,fuse:3000,sugar:true});
     efeito='bomba de açúcar na arena, explode em 3s! (vilão)';
     fala=`Bomba de açúcar ${de}! Sai daí, Snake… eu mesma! Explode em três segundos 🍩💣`;giftFx('💣');}
-  else if(label==='Garça de papel'){for(let i=0;i<5;i++){const c=freeCell();if(c)extraFruits.push({...c,born:Date.now()+i*140});}
+  else if(label==='Bola de Futebol'){spawnHazard('ball',user,'bola de futebol quicando',
+      {radius:1.05,dmg:8,life:12000,vx:2.3,vz:1.7});
+    efeito='bola quicando pela arena — desvia! (vilão)';
+    fala=`Bola de Futebol ${de}! Ela tá quicando pra todo lado, vou desviar ⚽😱`;giftFx('⚽');}
+  else if(label==='Grou de papel'||label==='Garça de papel'){fruitRain(5);
     growPending+=2;score+=40;efeito='chuva de frutas na arena (herói)';
-    fala=`Obrigada ${art} Garça ${de}! Chuva de frutas caindo pra mim 🕊️🍎`;}
-  else if(label==='Boné'){spawnHazard('cloud',user,'nuvem escura',{radius:2.6,dmg:6,life:9000});
+    fala=`Obrigada ${art} ${label} ${de}! Chuva de frutas caindo pra mim 🕊️🍎`;}
+  else if(label==='Chapéu e Bigode'||label==='Boné'){spawnHazard('cloud',user,'nuvem escura',{radius:2.6,dmg:6,life:9000});
     efeito='nuvem escura na arena — evita passar nela (vilão)';
-    fala=`Nuvem escura ${de}! Vou contornar, não quero passar aí dentro 🧢☁️`;giftFx('☁️');}
+    fala=`Nuvem escura ${de}! Vou contornar, não quero passar aí dentro 🤠☁️`;giftFx('☁️');}
   else if(label==='Confete'){spawnHazard('confetti',user,'tempestade de confete',{radius:2.6,dmg:5,life:9000});
     efeito='tempestade de confete que desacelera (vilão)';
     fala=`Tempestade de confete, ${prettyName(user)}! Se eu entrar aí, fico lenta 🎉😵`;
     for(let i=0;i<6;i++)setTimeout(()=>giftFx(pick(['🎉','✨','🎊'])),i*220);}
   else if(label==='Coração com as mãos'){turboUntil=now+8000;golden=freeCell();score+=50;efeito='turbo + fruta dourada (herói)';
     fala=`Obrigada ${art} Coração ${de}! Turbooo 🫶🚀`;}
-  else if(label==='Coração com os dedos'){shield++;efeito='escudo (herói)';
-    fala=`Obrigada ${art} Coraçãozinho ${de}! Ganhei um escudo 🫰🛡️`;}
-  else if(label==='Pistola de dinheiro'){for(let i=0;i<5;i++)setTimeout(()=>spawnHazard('bomb',user,'bomba da Pistola',{radius:1.9,dmg:9,fuse:2800}),i*450);
+  else if(label==='Beijo'){turboUntil=now+6000;golden=golden||freeCell();score+=70;
+    efeito='beijo de turbo + cura (herói)';
+    fala=`Um Beijo ${de}! Amei, fiquei rapidinha e curada 💋🚀`;
+    for(let i=0;i<5;i++)setTimeout(()=>giftFx('💋'),i*220);audienceWave();}
+  else if(label==='Coroa'||label==='Pequena coroa'||label==='Coroa TikTok'){
+    growPending+=label==='Coroa'?5:3;shield++;score+=90;efeito='cresce + escudo (herói)';
+    fala=`Obrigada ${art} ${label} ${de}! Coroada, maior e protegida 👑🐍`;giftFx('coroa');}
+  else if(label==='Pistola de dinheiro'){
+    for(let i=0;i<5;i++)setTimeout(()=>{if(rid===roundId&&!roundOver)
+      spawnHazard('bomb',user,'bomba da Pistola',{radius:1.9,dmg:9,fuse:2800});},i*450);
     efeito='chuva de 5 bombas na arena! (vilão)';
     fala=`Chuva de bombas ${de}! Cinco bombas, gente… heróis, um escudo, por favor! 💸💣`;
     for(let i=0;i<7;i++)setTimeout(()=>giftFx('💣'),i*300);}
   else if(label==='Cisne'){const cleared=clearHazards();slowUntil=0;darkUntil=0;danceUntil=0;golden=freeCell();growPending+=5;score+=80;
     efeito='limpou '+cleared+' perigo(s) da arena + cura (herói)';
     fala=`O Cisne ${de} limpou todos os perigos da arena! Obrigada 🦢✨`;}
-  else if(label==='Leão'||coins>=29999){ /* vilão máximo: bomba gigante física */
+  else if(label==='Galáxia'){partyUntil=now+18000;turboUntil=now+8000;growPending+=10;shield++;golden=freeCell();score+=200;
+    efeito='FESTA TOTAL: fruta dourada, +10, escudo e cura (herói)';
+    fala=`Obrigada pela Galáxia, ${prettyName(user)}! Festa total, cresci +10 🌌🎉`;
+    for(let i=0;i<5;i++)setTimeout(()=>giftFx(pick(['🎆','✨','🌌'])),i*280);}
+  else if(label==='Chuva de estrelas'){darkUntil=now+6000;pts=180;
+    for(let i=0;i<7;i++)setTimeout(()=>{if(rid===roundId&&!roundOver)
+      spawnHazard('meteor',user,'meteoro da Chuva de estrelas',{radius:1.7,dmg:9,fuse:2600});},i*420);
+    banner('☄️ CHUVA DE ESTRELAS! METEOROS CAINDO!',true);beep(120,.7,'sawtooth');
+    efeito='7 meteoros caindo na arena — desvia, Snake! (vilão)';
+    fala=`CHUVA DE ESTRELAS ${de}! Meteoros caindo, gente… heróis, escudo ou Cisne, por favor! ☄️😱`;
+    for(let i=0;i<7;i++)setTimeout(()=>giftFx('☄️'),i*320);}
+  else if(label==='Leão'){ /* vilão máximo: bomba gigante física */
     darkUntil=now+5000;partyUntil=now+15000;pts=300;
     spawnHazard('bomb',user,'bomba gigante do Leão',{radius:3.4,dmg:40,fuse:3500});
     banner('🦁 O LEÃO RUGIU! BOMBA GIGANTE NA ARENA!',true);beep(90,.8,'sawtooth');
@@ -1776,7 +1940,7 @@ function applyGift(user,data){
     efeito='FESTA TOTAL: fruta dourada, +10, escudo e cura (herói)';
     fala=`Obrigada ${art} ${label} ${de}! Festa total, cresci +10 ${emoji}🌌`;
     for(let i=0;i<3;i++)setTimeout(()=>giftFx(pick(['🎆','✨',emoji])),i*300);}
-  else if(coins>=500){golden=freeCell();placeFood();growPending+=5;score+=80;
+  else if(coins>=500){fruitRain(5);golden=freeCell();growPending+=5;score+=80;
     efeito='chuva de frutas (herói)';fala=`Obrigada ${art} ${label} ${de}! Chuva de frutas ${emoji}🍎`;}
   else if(coins>=100){turboUntil=now+8000;golden=freeCell();score+=50;
     efeito='turbo + fruta dourada (herói)';fala=`Obrigada ${art} ${label} ${de}! Turbooo ${emoji}🚀`;}
@@ -1786,10 +1950,13 @@ function applyGift(user,data){
     fala=`Obrigada ${art} ${label} ${de}! Ganhei um escudo ${emoji}🛡️`;}
   else{golden=freeCell();efeito='fruta dourada (herói)';
     fala=`Obrigada ${art} ${label} ${de}! Fruta dourada a caminho ${emoji}⭐`;}
-  const HEAL={'Heart Me':10,'GG':3,'Mini Dino':8,'Garça de papel':12,'Coração com as mãos':15,'Coração com os dedos':5,'Cisne':30,'Galáxia':50};
+  const HEAL={'Heart Me':10,'GG':3,'Mãos fazendo coração':5,'Coração com os dedos':5,'Mini Dino':8,
+    'Coração':10,'Escudo do Amor':8,'Perfume':8,'Capivara':12,'Buquê de flores':10,
+    'Grou de papel':12,'Garça de papel':12,'Coração com as mãos':15,'Beijo':15,
+    'Coroa':18,'Pequena coroa':12,'Coroa TikTok':22,'Cisne':30,'Galáxia':50};
   if(!hero){efeito+=' • perigo físico na arena';} /* dano só se encostar/explodir */
   else{const h=HEAL[label]||(coins>=1000?50:coins>=500?25:coins>=100?15:coins>=30?8:coins>=5?5:3);
-    healSnake(h);efeito+=' • +'+h+' de vida';}
+    const w=Math.ceil(h/2);healSnake(h,w);efeito+=' • +'+h+' de vida e +'+w+' na barra 🏆';}
   battleAdd(hero,pts);addPoints(user,pts);giftFx(emoji);
   musicMood(hero?(coins>=100?'festa':'animada'):'tensao',hero?9000:6500);
   cameraEvent(hero&&coins>=100?'wide':(!hero?'close':'follow'));
@@ -1822,15 +1989,15 @@ const LiveEvents={
         snakeSay(snakeBrainReply(user,raw),1);}}
     else if(type==='like'){
       const n=data.count||1;totalLikes+=n;energy+=n*0.6;addPoints(user,Math.max(1,Math.round(n/10)));
-      if(energy>=100){healSnake(10);energy=0;turboUntil=Date.now()+6000;banner('⚡ ENERGIA CHEIA! TURBO DA GALERA!');feed('⚡ Likes encheram a energia: TURBO!');beep(1040,.25);
+      if(energy>=100){healSnake(10,5);energy=0;turboUntil=Date.now()+6000;banner('⚡ ENERGIA CHEIA! TURBO DA GALERA!');feed('⚡ Likes encheram a energia: TURBO!');beep(1040,.25);
         snakeSay('Energia cheia, galera! TURBOOO ⚡🚀',2);musicMood('festa',8000);confettiBurst(40);audienceWave();cameraEvent('low');}
       else if(n>=25&&Date.now()-lastLikeThanksAt>25000){lastLikeThanksAt=Date.now();
         snakeSay(`Obrigada pelos likes, ${prettyName(user)}! Minha energia tá subindo ❤️⚡`,1);}
       updateHud();}
     else if(type==='gift'){applyGift(user,data);}
-    else if(type==='follow'){healSnake(5);addPoints(user,10);battleAdd(true,15);feed('➕ @'+user+' virou seguidor');beep(700,.12);focusViewer(user,false);
+    else if(type==='follow'){healSnake(5,3);addPoints(user,10);battleAdd(true,15);feed('➕ @'+user+' virou seguidor');beep(700,.12);focusViewer(user,false);
       snakeSay(pick([`${bemVindo(user)}, ${prettyName(user)}! Agora você é da família 🐍💜`,`${prettyName(user)} seguiu! Obrigada, fica comigo ✨`]),2);}
-    else if(type==='share'){healSnake(4);golden=golden||freeCell();addPoints(user,15);banner('↗️ @'+user+' compartilhou: fruta bônus!');feed('↗️ @'+user+' compartilhou a live');beep(920,.15);
+    else if(type==='share'){healSnake(4,2);golden=golden||freeCell();addPoints(user,15);banner('↗️ @'+user+' compartilhou: fruta bônus!');feed('↗️ @'+user+' compartilhou a live');beep(920,.15);
       snakeSay(`Obrigada por compartilhar, ${prettyName(user)}! Fruta bônus pra mim ↗️⭐`,2);}
     else if(type==='member'){addPoints(user,1);feed('👋 @'+user+' entrou na live');
       if(Date.now()-lastMemberWelcomeAt>30000){lastMemberWelcomeAt=Date.now();
@@ -1849,9 +2016,9 @@ const DEMO_ACTIONS=[
   ['like',()=>({count:5+Math.floor(Math.random()*40)})],
   ['like',()=>({count:10+Math.floor(Math.random()*60)})],
   ['gift',()=>({gift:'Rosa'})],['gift',()=>({gift:'Rosa'})],['gift',()=>({gift:'GG'})],
-  ['gift',()=>({gift:'Coração com os dedos'})],['gift',()=>({gift:'Perfume'})],
-  ['gift',()=>({gift:'Donut'})],['gift',()=>({gift:'Mini Dino'})],['gift',()=>({gift:'TikTok'})],['gift',()=>({gift:'Heart Me'})],['gift',()=>({gift:'Confete'})],
-  ['gift',()=>({gift:'Pequena coroa'})],['gift',()=>({gift:'Galáxia'})],
+  ['gift',()=>({gift:'Mãos fazendo coração'})],['gift',()=>({gift:'Perfume'})],
+  ['gift',()=>({gift:'Rosquinha'})],['gift',()=>({gift:'Mini dino'})],['gift',()=>({gift:'Piscadinha'})],['gift',()=>({gift:'Heart Me'})],['gift',()=>({gift:'Confete'})],
+  ['gift',()=>({gift:'Capivara'})],['gift',()=>({gift:'Buquê de flores'})],['gift',()=>({gift:'Bola de Futebol'})],['gift',()=>({gift:'Galáxia'})],
   ['follow',()=>({})],['share',()=>({})]];
 let demoTimer=null;
 function seedDemoAudience(){ /* plateia já presente no demo, pra live não parecer vazia */
@@ -1949,8 +2116,8 @@ connectBridge();
 
 init3D();reset();prevSnake=snake.map(c=>({...c}));requestAnimationFrame(tick);seedDemoAudience();demoLoop();setInterval(updateHud,1000);
 ambientLoop();
-setTimeout(()=>snakeSay('Oi, gente! Eu sou a Snake. Heróis me curam, vilões tiram minha vida. De que lado você tá? 🐍',2),1200);
-feed('⚔️ HERÓIS x VILÕES: vida na barra, 3 min por rodada. Se zerar, game over e ela revive!');
+setTimeout(()=>snakeSay('Oi, gente! Eu sou a Snake. Heróis enchem minha barra de vitória, vilões tentam zerar minha vida. De que lado você tá? 🐍🏆',2),1200);
+feed('⚔️ HERÓIS x VILÕES: barra de vitória cheia = heróis vencem; vida zero = vilões vencem!');
 setTimeout(()=>banner('⚔️ Heróis curam, vilões machucam! Protejam a Snake!'),600);
 </script>
 </body>
