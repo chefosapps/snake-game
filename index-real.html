@@ -71,6 +71,20 @@
   body.fs #bottom{position:absolute;left:0;right:0;bottom:0;z-index:7;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(7,7,15,.72));padding-top:26px}
   body.fs #ranking,body.fs #feedBox{background:rgba(15,15,26,.55);backdrop-filter:blur(3px)}
   body.fs #btnExitFull{display:block}
+  /* legenda intuitiva de presentes: sempre visível, inclusive em tela cheia */
+  #giftLegend{position:absolute;left:8px;right:8px;bottom:8px;z-index:8;pointer-events:none;
+    background:rgba(10,10,22,.68);border:1px solid rgba(255,255,255,.20);border-radius:14px;
+    padding:6px 34px 6px 8px;backdrop-filter:blur(4px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  #giftLegend .row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+  #giftLegend .chip{font-size:11px;font-weight:800;line-height:1.15;background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 7px;white-space:nowrap}
+  #giftLegend .chip b{color:var(--gold)}
+  #giftLegend.min .row{display:none}
+  #giftLegend.min{left:auto;padding:4px 6px}
+  #btnLegendToggle{position:absolute;right:4px;top:4px;pointer-events:auto;width:26px;height:26px;
+    padding:0;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid var(--border);font-size:13px}
+  body.fs #giftLegend{bottom:118px}
+  @media(max-width:430px){#giftLegend .chip{font-size:10px;padding:3px 6px}body.fs #giftLegend{bottom:112px}}
 </style>
 </head>
 <body>
@@ -93,6 +107,19 @@
     <div id="gl"></div><div id="webglFallback">😢 Seu navegador/PC não conseguiu iniciar o WebGL 3D.<br>Use a versão 2D (index.html) ou tente outro navegador com aceleração de hardware ligada.</div>
     <div id="banner"></div>
     <div id="speechBubble"></div><button id="btnExitFull" title="Sair da tela cheia">✕</button>
+    <div id="giftLegend" aria-label="O que cada presente faz">
+      <button id="btnLegendToggle" title="Mostrar ou esconder a legenda">–</button>
+      <div class="row">
+        <span class="chip">🌹 Rosa = <b>fruta dourada</b></span>
+        <span class="chip">💖 Coração = <b>escudo</b></span>
+        <span class="chip">👑 Coroa = <b>cresce +5</b></span>
+        <span class="chip">🚀 Foguete = <b>turbo 8s</b></span>
+        <span class="chip">❤️ Likes = <b>energia → turbo</b></span>
+        <span class="chip">➕ Seguir = <b>entra pra plateia</b></span>
+        <span class="chip">↗️ Compartilhar = <b>fruta bônus</b></span>
+        <span class="chip">💬 Chat: <b>fruta</b> ou <b>turbo</b></span>
+      </div>
+    </div>
   </div>
   <div id="bottom">
     <div id="ranking"><h3>🏆 Top espectadores</h3><ol id="rankList"><li><span>Aguardando a galera…</span></li></ol></div>
@@ -104,6 +131,7 @@
     <button id="btnSound" class="alt">🔇 Som: OFF</button>
     <button id="btnVoice" class="alt">🗣️ Voz da cobra: OFF</button>
     <button id="btnTest" class="alt">🧪 Testar eventos</button>
+    <button id="btnLegend" class="alt">🎁 Presentes</button>
   </div>
   <div id="testPanel">
     <button data-ev="chat:boa noite">💬 boa noite</button>
@@ -340,7 +368,8 @@ function move(){
    segmentos), sombras suaves 1024px, câmera cinematográfica seguindo a
    cabeça com suavização. Sem WebGL -> mensagem de fallback. */
 const glEl=document.getElementById('gl');
-let renderer=null,scene,camera,bodyMesh=null,headGroup,eyeL,eyeR,tongue,shieldRing;
+let renderer=null,scene,camera,bodyMesh=null,headGroup,eyeL,eyeR,tongue,shieldRing,shieldBubble,shockRing;
+let flashUntil=0,flashColor='#ffffff',growFxUntil=0;const floatIcons=[],speedLines=[];
 let appleGroup,goldenGroup,ambientPoints;
 const burstPool=[];let camTarget=null,camPos=null;const headScreen={x:50,y:40};
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -406,6 +435,52 @@ function dust(p,n=10){ /* poeira de terra: lenta, cresce e some */
     m.mesh.visible=true;
     m.vel.set((Math.random()-.5)*1.6,.5+Math.random()*.9,(Math.random()-.5)*1.6);
     m.life=1;m.grav=-.012;m.drag=.94;m.grow=.05;}}
+
+/* ===== Efeitos espetaculares dos presentes ===== */
+function floatIcon(emoji){
+  if(!renderer||!snake||!snake.length)return;
+  const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d');
+  g.font='118px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(emoji,80,86);
+  const tex=new THREE.CanvasTexture(c);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));
+  const w=gridToWorld(snake[0]);sp.position.set(w.x,2.0,w.z);sp.scale.set(1.7,1.7,1);sp.renderOrder=20;
+  scene.add(sp);floatIcons.push({sp,tex,born:Date.now()});}
+function giftFx(kind){
+  if(!snake||!snake.length)return;
+  const head=snake[0];
+  const conf={rosa:['🌹','#FF4D8D','#FACC15'],coracao:['💖','#38BDF8','#FF4D8D'],
+    coroa:['👑','#FACC15','#F97316'],foguete:['🚀','#F97316','#38BDF8'],
+    follow:['➕','#22C55E','#FACC15'],share:['↗️','#FACC15','#D946EF'],
+    likes:['❤️','#FE2C55','#FACC15'],presente:['🎁','#D946EF','#38BDF8']}[kind]||['🎁','#D946EF','#FACC15'];
+  floatIcon(conf[0]);burst(head,conf[1],34);burst(head,conf[2],22);
+  flashColor=conf[1];flashUntil=Date.now()+900;
+  if(shockRing){const w=gridToWorld(head);shockRing.position.set(w.x,.28,w.z);
+    shockRing.material.color.set(conf[1]);shockRing.material.opacity=.95;
+    shockRing.scale.setScalar(.5);shockRing.visible=true;shockRing.userData.born=Date.now();}
+  if(kind==='coroa')growFxUntil=Date.now()+1600;}
+function updateGiftFx(t){
+  const now=Date.now();
+  for(let i=floatIcons.length-1;i>=0;i--){const f=floatIcons[i],k=(now-f.born)/1900;
+    if(k>=1){scene.remove(f.sp);f.tex.dispose();f.sp.material.dispose();floatIcons.splice(i,1);continue;}
+    f.sp.position.y=2.0+k*2.3;const sc=1.7+Math.sin(Math.min(1,k)*Math.PI)*.8;
+    f.sp.scale.set(sc,sc,1);f.sp.material.opacity=1-Math.max(0,k-.65)/.35;}
+  if(shockRing&&shockRing.visible){const k=(now-shockRing.userData.born)/850;
+    if(k>=1)shockRing.visible=false;
+    else{shockRing.scale.setScalar(.5+k*4.6);shockRing.material.opacity=.95*(1-k);}}
+  const turbo=now<turboUntil;
+  for(const line of speedLines){
+    line.visible=turbo;if(!turbo||!snake||!snake.length)continue;
+    const hp=gridToWorld(snake[0]);
+    line.position.x-=dir.x*.55;line.position.z-=dir.y*.55;
+    const dx=line.position.x-hp.x,dz=line.position.z-hp.z;
+    if(Math.hypot(dx,dz)>7||line.position.y<.2){
+      const side=(Math.random()-.5)*5,back=Math.random()*2;
+      line.position.set(hp.x-dir.x*back-dir.y*side,.5+Math.random()*1.5,hp.z-dir.y*back+dir.x*side);}
+    line.rotation.y=Math.atan2(dir.x,dir.y);}
+  if(bodyMat){
+    if(now<flashUntil){bodyMat.emissive=new THREE.Color(flashColor);
+      bodyMat.emissiveIntensity=.38*Math.max(0,(flashUntil-now)/900);}
+    else bodyMat.emissiveIntensity=0;}}
 
 /* ===== COBRA REALISTA: textura de escamas procedural ===== */
 let scaleTex=null,bodyMat=null,bellyMat=null;
@@ -502,26 +577,26 @@ function audienceSlot(i){ /* lugares fixos na plateia, fora da cerca */
   for(let k=0;k<3;k++)per.push({x:FENCE.x+1.0,z:8-k*8});           /* direita */
   return per[i%per.length];}
 function nameSprite(user,avatarUrl){
-  const c=document.createElement('canvas');c.width=256;c.height=96;
+  const c=document.createElement('canvas');c.width=384;c.height=144;
   const g=c.getContext('2d');
-  g.fillStyle='rgba(15,15,26,.82)';g.beginPath();g.roundRect(28,34,200,44,22);g.fill();
-  g.strokeStyle='#D946EF';g.lineWidth=3;g.stroke();
-  g.fillStyle='#fff';g.font='bold 25px system-ui';g.textAlign='center';
-  g.fillText('@'+String(user).slice(0,14),128,64);
+  g.fillStyle='rgba(10,10,22,.88)';g.beginPath();g.roundRect(42,62,300,58,29);g.fill();
+  g.strokeStyle='#FACC15';g.lineWidth=4;g.stroke();
+  g.fillStyle='#fff';g.font='800 34px system-ui';g.textAlign='center';
+  g.fillText('@'+String(user).slice(0,16),192,102);
   const tex=new THREE.CanvasTexture(c);
   const drawAvatar=img=>{
-    g.save();g.beginPath();g.arc(128,26,24,0,7);g.clip();
-    if(img)g.drawImage(img,104,2,48,48);
-    else{g.fillStyle='#7C3AED';g.fillRect(104,2,48,48);
-      g.fillStyle='#fff';g.font='bold 26px system-ui';
-      g.fillText(String(user).charAt(0).toUpperCase(),128,36);}
-    g.restore();g.strokeStyle='#FACC15';g.lineWidth=3;
-    g.beginPath();g.arc(128,26,24,0,7);g.stroke();tex.needsUpdate=true;};
+    g.save();g.beginPath();g.arc(192,34,32,0,7);g.clip();
+    if(img)g.drawImage(img,160,2,64,64);
+    else{g.fillStyle='#7C3AED';g.fillRect(160,2,64,64);
+      g.fillStyle='#fff';g.font='800 36px system-ui';
+      g.fillText(String(user).charAt(0).toUpperCase(),192,47);}
+    g.restore();g.strokeStyle='#FACC15';g.lineWidth=5;
+    g.beginPath();g.arc(192,34,32,0,7);g.stroke();tex.needsUpdate=true;};
   drawAvatar(null);
   if(avatarUrl){const img=new Image();img.crossOrigin='anonymous';
     img.onload=()=>drawAvatar(img);img.src=avatarUrl;}
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-  sp.scale.set(3.1,1.16,1);return sp;}
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));
+  sp.scale.set(3.9,1.46,1);sp.renderOrder=15;return sp;}
 const _geoCache={};
 function geo(key,make){return _geoCache[key]||(_geoCache[key]=make());}
 function buildHuman(idx){
@@ -581,14 +656,18 @@ function spawnViewer(user,avatarUrl,excitement=1){
       old.sprite.material.map.dispose();old.sprite.material.dispose();}
     const idx=viewers.length;
     const human=buildHuman(idx);
-    const sprite=nameSprite(user,avatarUrl);sprite.position.y=2.35;human.group.add(sprite);
+    const sprite=nameSprite(user,avatarUrl);sprite.position.y=2.55;human.group.add(sprite);
     const slot=audienceSlot(idx);
     human.group.position.set(slot.x,0,slot.z);
     human.group.scale.setScalar(1.55);
     scene.add(human.group);
     v={user,group:human.group,arms:human.arms,legs:human.legs,headG:human.headG,
-       sprite,slot,until:0,phase:Math.random()*7,cheer:0,born:Date.now()};
+       sprite,slot,until:0,phase:Math.random()*7,cheer:0,born:Date.now(),avatarUrl:avatarUrl||null};
     viewers.push(v);}
+  if(avatarUrl&&v.avatarUrl!==avatarUrl){ /* foto real chegou depois: atualiza a plaquinha */
+    const fresh=nameSprite(user,avatarUrl);fresh.position.copy(v.sprite.position);
+    v.group.remove(v.sprite);v.sprite.material.map.dispose();v.sprite.material.dispose();
+    v.sprite=fresh;v.avatarUrl=avatarUrl;v.group.add(fresh);}
   v.group.visible=true;v.until=Date.now()+20000;
   v.cheer=Math.max(v.cheer,excitement);v.cheerAt=Date.now();return v;}
 function updateViewers(t){
@@ -861,6 +940,17 @@ function init3D(){
   shieldRing=new THREE.Mesh(new THREE.TorusGeometry(.95,.06,10,42),
     new THREE.MeshStandardMaterial({color:0x3B5BDB,emissive:0x3B5BDB,emissiveIntensity:1.6,transparent:true,opacity:.9}));
   shieldRing.rotation.x=Math.PI/2;shieldRing.visible=false;scene.add(shieldRing);
+  shieldBubble=new THREE.Mesh(new THREE.SphereGeometry(1.35,28,20),
+    new THREE.MeshPhysicalMaterial({color:0x38BDF8,transparent:true,opacity:.18,roughness:.08,
+      clearcoat:1,depthWrite:false,side:THREE.DoubleSide}));
+  shieldBubble.visible=false;shieldBubble.renderOrder=8;scene.add(shieldBubble);
+  shockRing=new THREE.Mesh(new THREE.TorusGeometry(1,.07,10,64),
+    new THREE.MeshBasicMaterial({color:0xFACC15,transparent:true,opacity:0,depthWrite:false}));
+  shockRing.rotation.x=Math.PI/2;shockRing.visible=false;shockRing.userData.born=0;scene.add(shockRing);
+  for(let i=0;i<26;i++){
+    const line=new THREE.Mesh(new THREE.BoxGeometry(.045,.045,1.15),
+      new THREE.MeshBasicMaterial({color:i%3?0xBAE6FD:0xFDBA74,transparent:true,opacity:.75,depthWrite:false}));
+    line.visible=false;scene.add(line);speedLines.push(line);}
   appleGroup=makeFruit(0xE11D63,0xD946EF,false);scene.add(appleGroup);
   goldenGroup=makeFruit(0xFACC15,0xFACC15,true);goldenGroup.visible=false;scene.add(goldenGroup);
   resize3D();addEventListener('resize',resize3D);}
@@ -914,7 +1004,8 @@ function render3D(alpha){
       const rup=new THREE.Vector3().crossVectors(tan,side).normalize();
       /* raio: pescoço fino -> corpo grosso -> cauda fina */
       const swell=Math.sin(Math.min(1,tt*3.2)*Math.PI/2);
-      const radius=(.34+.30*swell)*Math.max(.06,1-Math.pow(Math.max(0,tt-.08)/.92,1.7)*.94);
+      const growPulse=Date.now()<growFxUntil?1+Math.sin((1-(growFxUntil-Date.now())/1600)*Math.PI)*.22:1;
+      const radius=(.34+.30*swell)*Math.max(.06,1-Math.pow(Math.max(0,tt-.08)/.92,1.7)*.94)*growPulse;
       const cy=radius*.80+.06+tt*.0;
       for(let j=0;j<=RAD;j++){
         const u=j/RAD,a=u*Math.PI*2;
@@ -949,6 +1040,11 @@ function render3D(alpha){
     dust(snake[Math.min(snake.length-1,3)],3);}
   shieldRing.visible=shield>0;
   if(shield>0){shieldRing.position.set(hp.x,.55,hp.z);shieldRing.rotation.z=t*2.2;}
+  if(shieldBubble){shieldBubble.visible=shield>0;
+    if(shield>0){shieldBubble.position.set(hp.x,.85,hp.z);
+      const pulse=1+Math.sin(t*5)*.07;shieldBubble.scale.set(pulse,pulse*.82,pulse);
+      shieldBubble.material.opacity=.14+Math.sin(t*5)*.05;}}
+  updateGiftFx(t);
   /* frutas girando/flutuando com glow */
   const place=(g,f,ph)=>{
     if(!f){g.visible=false;return;}
@@ -1032,6 +1128,13 @@ const pick=a=>(a&&a.length)?a[Math.floor(Math.random()*a.length)]:'Oi, gente! �
 function prettyName(user){
   const base=String(user||'espectador').replace(/^@/,'').split(/[._\d]/)[0]||'amigo';
   return base.charAt(0).toUpperCase()+base.slice(1);}
+const FEM=new Set('ana maria julia gabi gabriela bia beatriz clara juliana fernanda camila larissa amanda aline bruna carla daniela eduarda fabiana giovana isabela jessica karina leticia luana mariana natalia patricia rafaela sabrina tatiana vanessa vitoria alice laura manuela sophia sofia valentina helena isabella luiza eloah mariaeduarda ana clara'.split(' '));
+const MASC=new Set('joao pedro lucas thiago felipe rafael gabriel matheus leonardo gustavo bruno carlos daniel eduardo fernando henrique igor jose leandro marcos paulo rodrigo vinicius andrey caio davi enzo felipe guilherme heitor isaac kaique lorenzo miguel nicolas otavio pietro ryan samuel theo victor vitor wesley yuri'.split(' '));
+function genderOf(user){const n=normalize(prettyName(user));
+  if(FEM.has(n))return'f'; if(MASC.has(n))return'm';
+  if(n.endsWith('a'))return'f'; if(n.endsWith('o'))return'm'; return'';}
+function deNome(user){const g=genderOf(user);return g==='f'?'da '+prettyName(user):g==='m'?'do '+prettyName(user):'@'+String(user||'').replace(/^@/,'');}
+function bemVindo(user){const g=genderOf(user);return g==='f'?'Bem-vinda':g==='m'?'Bem-vindo':'Olá';}
 function normalize(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 const BAD_WORDS=['merda','porra','caralho','puta','fdp','viado','buceta','cuzao','desgraca','idiota','burro'];
 function moderated(text){
@@ -1050,17 +1153,18 @@ function snakeSay(text,priority=1){ /* 2=presente/seguidor, 1=chat, 0=ambiente *
 function pumpSpeech(){
   if(speaking||!speechQueue.length)return;
   speaking=true;
-  const {text}=speechQueue.shift();
+  const {text,priority}=speechQueue.shift();
   const bubble=document.getElementById('speechBubble');
   bubble.textContent=text;bubble.classList.add('show');
   feed('🐍💬 '+text);
   const dur=Math.min(6500,Math.max(2400,text.length*75));
-  if(voiceOn&&'speechSynthesis' in window){
+  if(voiceOn&&priority>=2&&'speechSynthesis' in window){
     const clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').replace(/\s+/g,' ').trim();
-    const u=new SpeechSynthesisUtterance(clean);u.lang='pt-BR';u.rate=1.05;u.pitch=1.25;
-    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('pt'));
+    const u=new SpeechSynthesisUtterance(clean);u.lang='pt-BR';u.rate=1.0;u.pitch=1.1;
+    const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('pt'));
+    const v=vs.find(v=>/female|maria|francisca|luciana|fernanda|google.*portugu/i.test(v.name))||vs.find(v=>v.lang.toLowerCase()==='pt-br')||vs[0];
     if(v)u.voice=v;
-    speechSynthesis.cancel();speechSynthesis.speak(u);}
+    speechSynthesis.speak(u);}
   lastSpokeAt=Date.now();
   setTimeout(()=>{bubble.classList.remove('show');speaking=false;
     setTimeout(pumpSpeech,350);},dur);}
@@ -1173,25 +1277,25 @@ const LiveEvents={
       const g=normalize(data.gift||data.giftName||'');
       if(g.includes('rosa')||g.includes('rose')){golden=freeCell();addPoints(user,20);
         banner('🌹 @'+user+' mandou ROSA: fruta dourada!');feed('🌹 @'+user+' → fruta dourada ⭐');beep(990,.2);
-        snakeSay(pick([`Obrigada pela rosa, ${prettyName(user)}! Fruta dourada a caminho 🌹⭐`,`${prettyName(user)}, você é um amor! Rosa recebida 🌹`]),2);}
+        snakeSay(pick([`Obrigada pela rosa ${deNome(user)}! Fruta dourada a caminho 🌹⭐`,`${prettyName(user)}, você é um amor! Rosa recebida 🌹`]),2);}
       else if(g.includes('cora')||g.includes('heart')||g.includes('finger heart')){shield++;addPoints(user,20);
         banner('💖 @'+user+' deu um ESCUDO!');feed('💖 @'+user+' → escudo 🛡️');beep(840,.2);updateHud();
-        snakeSay(`Obrigada pelo coração, ${prettyName(user)}! Ganhei um escudo 💖🛡️`,2);}
+        snakeSay(`Obrigada pelo coração ${deNome(user)}! Ganhei um escudo 💖🛡️`,2);}
       else if(g.includes('foguete')||g.includes('rocket')||g.includes('galaxy')||g.includes('universe')){turboUntil=Date.now()+8000;addPoints(user,30);
         banner('🚀 @'+user+' mandou FOGUETE: TURBO!');feed('🚀 @'+user+' → turbo 8s');beep(1180,.3);
-        snakeSay(`FOGUETE do ${prettyName(user)}! Turbooo, obrigada! 🚀`,2);}
+        snakeSay(`FOGUETE ${deNome(user)}! Turbooo, obrigada! 🚀`,2);}
       else if(g.includes('coroa')||g.includes('crown')){growPending+=5;score+=25;addPoints(user,40);
         banner('👑 @'+user+' mandou COROA: +5 de tamanho!');feed('👑 @'+user+' → cresceu +5');beep(1320,.35);updateHud();
-        snakeSay(`Uma COROA, ${prettyName(user)}?! Cresci +5, você é realeza 👑🐍`,2);}
+        snakeSay(`Uma COROA ${deNome(user)}?! Cresci +5, você é realeza 👑🐍`,2);}
       else{addPoints(user,10);banner('🎁 @'+user+' mandou presente!');feed('🎁 @'+user+' mandou '+(data.gift||data.giftName||'presente'));
-        snakeSay(`Obrigada pelo presente, ${prettyName(user)}! 🎁💜`,2);}}
-    else if(type==='follow'){addPoints(user,10);banner('➕ @'+user+' seguiu! Bem-vindo(a)!');feed('➕ @'+user+' virou seguidor');beep(700,.12);
-      snakeSay(pick([`Bem-vindo(a), ${prettyName(user)}! Agora você é da família 🐍💜`,`${prettyName(user)} seguiu! Obrigada, fica comigo ✨`]),2);}
+        snakeSay(`Obrigada pelo presente ${deNome(user)}! 🎁💜`,2);}}
+    else if(type==='follow'){addPoints(user,10);banner('➕ @'+user+' seguiu!');feed('➕ @'+user+' virou seguidor');beep(700,.12);
+      snakeSay(pick([`${bemVindo(user)}, ${prettyName(user)}! Agora você é da família 🐍💜`,`${prettyName(user)} seguiu! Obrigada, fica comigo ✨`]),2);}
     else if(type==='share'){golden=golden||freeCell();addPoints(user,15);banner('↗️ @'+user+' compartilhou: fruta bônus!');feed('↗️ @'+user+' compartilhou a live');beep(920,.15);
       snakeSay(`Obrigada por compartilhar, ${prettyName(user)}! Fruta bônus pra mim ↗️⭐`,2);}
     else if(type==='member'){addPoints(user,1);feed('👋 @'+user+' entrou na live');
       if(Date.now()-lastMemberWelcomeAt>30000){lastMemberWelcomeAt=Date.now();
-        snakeSay(pick([`Oi, ${prettyName(user)}! Bem-vindo(a) à live da cobra imortal 🐍💜`,
+        snakeSay(pick([`Oi, ${prettyName(user)}! ${bemVindo(user)} à live da cobra imortal 🐍💜`,
                        `${prettyName(user)} chegou! Fala um oi pra mim no chat ✨`]),1);}}
   }};
 window.LiveEvents=LiveEvents;
@@ -1231,6 +1335,8 @@ $('btnVoice').onclick=e=>{voiceOn=!voiceOn;
   e.target.classList.toggle('on',voiceOn);
   if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();
   if(voiceOn)snakeSay('Oi! Agora vocês podem ouvir minha voz 🐍💜',2);};
+$('btnLegend').onclick=()=>$('giftLegend').classList.toggle('min');
+$('btnLegendToggle').onclick=e=>{e.stopPropagation();const l=$('giftLegend');l.classList.toggle('min');e.target.textContent=l.classList.contains('min')?'+':'–';};
 $('btnTest').onclick=()=>$('testPanel').classList.toggle('open');
 /* ===== Tela cheia (live limpa: só cobra, ranking, feed e fala) ===== */
 async function enterFull(){
