@@ -55,7 +55,7 @@
   #testPanel{display:none;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 12px 12px}
   #testPanel.open{display:flex}
   #testPanel button{font-size:12px;padding:7px 10px;background:rgba(255,255,255,.1);border:1px solid var(--border)}
-  #speechBubble{position:absolute;z-index:6;max-width:72%;background:#fff;color:#14142a;font-weight:700;font-size:clamp(13px,3.8vw,17px);line-height:1.3;padding:9px 13px;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.45),0 0 0 2px var(--pink);opacity:0;transform:translate(-50%,-115%) scale(.85);transition:opacity .22s,transform .22s;pointer-events:none;left:50%;top:30%}
+  #speechBubble{position:absolute;z-index:6;max-width:46%;background:#fff;color:#14142a;font-weight:700;font-size:clamp(11px,3vw,14px);line-height:1.3;padding:7px 10px;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.45),0 0 0 2px var(--pink);opacity:0;transform:translate(-50%,-115%) scale(.85);transition:opacity .22s,transform .22s;pointer-events:none;left:50%;top:30%}
   #speechBubble.show{opacity:1;transform:translate(-50%,-115%) scale(1)}
   #speechBubble::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:10px solid transparent;border-top-color:#fff;border-bottom:none}
   #speechBubble.below{transform:translate(-50%,18%) scale(.85)}
@@ -297,7 +297,7 @@ function move(){
 const glEl=document.getElementById('gl');
 let renderer=null,scene,camera,segPool=[],headGroup,eyeL,eyeR,tongue,shieldRing;
 let appleGroup,goldenGroup,ambientPoints;
-const burstPool=[];let camTarget=null,camPos=null;
+const burstPool=[];let camTarget=null,camPos=null;const headScreen={x:50,y:40};
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function gridToWorld(c){return{x:c.x-(COLS-1)/2,z:c.y-(ROWS-1)/2};}
 function gradColor(t){
@@ -461,7 +461,7 @@ function updateViewers(t){
 
 function init3D(){
   if(typeof THREE==='undefined'){document.getElementById('webglFallback').style.display='flex';return;}
-  camTarget=new THREE.Vector3(0,0,0);camPos=new THREE.Vector3(0,26,22);_v=new THREE.Vector3();
+  camTarget=new THREE.Vector3(0,0,0);camPos=new THREE.Vector3(0,12,9);_v=new THREE.Vector3();
   try{
     renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   }catch(e){renderer=null;}
@@ -472,8 +472,8 @@ function init3D(){
   glEl.appendChild(renderer.domElement);
   scene=new THREE.Scene();
   scene.background=new THREE.Color(0x0b0b1e);
-  scene.fog=new THREE.Fog(0x0b0b1e,38,80);
-  camera=new THREE.PerspectiveCamera(50,9/13,.1,200);
+  scene.fog=new THREE.Fog(0x0d0d24,30,95);
+  camera=new THREE.PerspectiveCamera(55,9/13,.1,200);
   camera.position.copy(camPos);
   scene.add(new THREE.HemisphereLight(0xbfe3ff,0x1a1030,1.05));scene.add(new THREE.AmbientLight(0x8b9cf9,.35));
   const sun=new THREE.DirectionalLight(0xfff2dd,2.7);
@@ -489,6 +489,9 @@ function init3D(){
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(COLS+3,ROWS+3),
     new THREE.MeshStandardMaterial({color:0x12122a,roughness:.55,metalness:.25}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-.02;floor.receiveShadow=true;scene.add(floor);
+  const outer=new THREE.Mesh(new THREE.PlaneGeometry(180,180),
+    new THREE.MeshStandardMaterial({color:0x0d0d24,roughness:.7,metalness:.15}));
+  outer.rotation.x=-Math.PI/2;outer.position.y=-.06;outer.receiveShadow=true;scene.add(outer);
   const grid=new THREE.GridHelper(ROWS,ROWS,0x7C3AED,0x2a2a55);
   grid.scale.x=COLS/ROWS;grid.position.y=.01;
   grid.material.transparent=true;grid.material.opacity=.55;scene.add(grid);
@@ -608,12 +611,15 @@ function render3D(alpha){
     const s=.6+b.life*.7;b.mesh.scale.set(s,s,s);}
   ambientPoints.rotation.y=t*.012;
   /* câmera cinematográfica: inclinada, segue a cabeça suavemente */
-  _v.set(hp.x*.42,0,hp.z*.42);
-  camTarget.lerp(_v,.045);
-  const ang=Math.sin(t*.07)*.55,rad=21+Math.sin(t*.11)*2.5; /* órbita cinematográfica lenta */
-  const desired=V3(camTarget.x+Math.sin(ang)*rad,23.5+Math.sin(t*.09)*2,camTarget.z+Math.cos(ang)*rad*.82);
-  camPos.lerp(desired,.045);camera.position.copy(camPos);
-  camera.lookAt(camTarget.x,0,camTarget.z-1.5);
+  _v.set(hp.x,0,hp.z);
+  camTarget.lerp(_v,.08); /* segue a cabeça de perto, nunca perde a cobra */
+  const ang=Math.sin(t*.07)*.28,rad=7.6+Math.sin(t*.11)*.8; /* órbita sutil */
+  const desired=V3(camTarget.x+Math.sin(ang)*rad,11.5+Math.sin(t*.09)*.7,camTarget.z+Math.cos(ang)*rad);
+  camPos.lerp(desired,.08);camera.position.copy(camPos);
+  camera.lookAt(camTarget.x,0,camTarget.z-1.2);
+  /* posição da cabeça na tela p/ balão pequeno acompanhar */
+  _v.set(hp.x,1.4,hp.z).project(camera);
+  headScreen.x=(_v.x*.5+.5)*100;headScreen.y=(-_v.y*.5+.5)*100;
   updateViewers(t);
   renderer.render(scene,camera);}
 
@@ -687,7 +693,7 @@ function pumpSpeech(){
 function positionBubble(){ /* balão acompanha a cabeça */
   const bubble=document.getElementById('speechBubble');
   if(!bubble.classList.contains('show')||!snake||!snake.length)return;
-  const hx=(snake[0].x+.5)/COLS*100,hy=(snake[0].y+.5)/ROWS*100;
+  const hx=headScreen.x,hy=headScreen.y;
   bubble.style.left=Math.min(78,Math.max(22,hx))+'%';
   bubble.style.top=hy+'%';
   bubble.classList.toggle('below',hy<22);}
