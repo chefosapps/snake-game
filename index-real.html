@@ -35,7 +35,7 @@
   #gl{position:absolute;inset:0;border-radius:16px;border:1px solid var(--border);background:#0b0b1e;overflow:hidden}
   #gl canvas{display:block}
   #webglFallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:700;line-height:1.5;background:#14142a;border-radius:16px;z-index:4}
-  #banner{position:absolute;left:50%;top:14%;transform:translate(-50%,-50%) scale(.8);background:rgba(15,15,26,.88);border:1px solid var(--pink);color:#fff;font-weight:800;font-size:clamp(15px,4.4vw,22px);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 24px rgba(217,70,239,.6);z-index:5}
+  #banner{position:absolute;left:50%;top:14%;transform:translate(-50%,-50%) scale(.8);background:rgba(15,15,26,.88);border:1px solid var(--pink);color:#fff;font-weight:800;font-size:clamp(15px,4.4vw,22px);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 24px rgba(217,70,239,.6);z-index:12}
   #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   #bottom{display:flex;gap:6px;padding:5px 8px 6px;flex:0 0 auto;min-height:86px}
   #ranking{flex:1.1;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:7px 10px;overflow:hidden}
@@ -73,7 +73,7 @@
   body.fs #ranking{flex:0 0 auto;background:rgba(10,10,22,.5);padding:5px 8px;font-size:11px}
   body.fs #ranking ol{font-size:11px}body.fs #ranking li:nth-child(n+4){display:none}
   body.fs #battle{width:min(76%,340px);top:6px;padding:4px 8px}
-  body.fs #battle .bt{font-size:12px}body.fs #hpBar,body.fs #winBar{height:11px}body.fs #hpLabel,body.fs #winLabel{font-size:10.5px}
+  body.fs #battle .bt{font-size:15px}body.fs #hpBar,body.fs #winBar{height:11px}body.fs #hpLabel,body.fs #winLabel{font-size:10.5px}
   body.fs #ranking,body.fs #feedBox{background:rgba(15,15,26,.55);backdrop-filter:blur(3px)}
   body.fs #btnExitFull{display:block}
   /* legenda intuitiva de presentes: sempre visível, inclusive em tela cheia */
@@ -90,7 +90,10 @@
     padding:0;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid var(--border);font-size:13px}
   body.fs #giftLegend{bottom:8px}
   #battle{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:9;width:min(92%,430px);background:rgba(10,10,22,.72);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px 10px;pointer-events:none;backdrop-filter:blur(4px);text-align:center}
-  #battle .bt{display:flex;justify-content:space-between;font-weight:900;font-size:14px}
+  #battle .bt{display:flex;justify-content:center;gap:10px;align-items:center;font-weight:900;font-size:19px;letter-spacing:.3px}
+  #matchLabel{font-size:10.5px;font-weight:800;opacity:.88;margin-top:1px}
+  #chatCmds{position:absolute;left:8px;bottom:8px;z-index:9;background:rgba(10,10,22,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;pointer-events:none;backdrop-filter:blur(4px)}
+  body.fs #chatCmds{bottom:84px;left:6px}
   #battle .hero{color:#4ADE80}#battle .vill{color:#FB7185}
   #winBar{height:13px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14);margin-top:4px;border:1px solid rgba(250,204,21,.55)}
   #winFill{height:100%;width:0%;background:linear-gradient(90deg,#F59E0B,#FACC15,#4ADE80);transition:width .5s}
@@ -139,10 +142,10 @@
   </div>
   <div id="boardWrap">
     <div id="gl"></div><div id="webglFallback">😢 Seu navegador/PC não conseguiu iniciar o WebGL 3D.<br>Use a versão 2D (index.html) ou tente outro navegador com aceleração de hardware ligada.</div>
-    <div id="battle"><div class="bt"><span class="hero">😇 HERÓIS <b id="heroScore">0</b></span><span>⚔️</span><span class="vill"><b id="villScore">0</b> VILÕES 😈</span></div><div id="winBar"><div id="winFill"></div></div><div id="winLabel">🏆 VITÓRIA DOS HERÓIS 0/100</div><div id="hpBar"><div id="hpFill"></div></div><div id="hpLabel">❤️ VIDA DA COBRA 100/100</div></div><div id="gameOver"><h2>💀 GAME OVER</h2><p>Os vilões venceram esta rodada!</p><p id="goScore"></p></div>
+    <div id="battle"><div class="bt"><span class="hero">😇 HERÓIS <b id="heroMatch">0</b></span><span>×</span><span class="vill"><b id="villMatch">0</b> VILÕES 😈</span></div><div id="matchLabel">primeiro a 25 vence a partida • vitória grande +5 • tempo +3</div><div id="winBar"><div id="winFill"></div></div><div id="winLabel">🏆 VITÓRIA DOS HERÓIS 0/100</div><div id="hpBar"><div id="hpFill"></div></div><div id="hpLabel">❤️ VIDA DA COBRA 100/100</div></div><div id="gameOver"><h2>💀 GAME OVER</h2><p>Os vilões venceram esta rodada!</p><p id="goScore"></p></div>
     <div id="banner"></div>
     <div id="musicBar"><button id="btnPrevTrack" class="alt" title="Faixa anterior">⏮️</button><button id="btnMusic" class="alt">▶️ Música</button><button id="btnNextTrack" class="alt" title="Próxima faixa">⏭️</button><span id="musicLabel">🎵 Playlist parada</span><input id="volMusic" type="range" min="0" max="100" value="55" title="Volume da música"></div>
-    <div id="camLabel">🎥 Câmera: seguindo</div>
+    <div id="camLabel">🎥 Câmera: seguindo</div><div id="chatCmds">💬 fruta • turbo • dança</div>
     <div id="speechBubble"></div><button id="btnExitFull" title="Sair da tela cheia">✕</button>
     <div id="giftLegend" class="min" aria-label="O que cada presente faz">
       <button id="btnLegendToggle" title="Mostrar ou esconder a legenda">+</button>
@@ -161,7 +164,7 @@
         <span class="chip hero">💋 Beijo 150 = <b>turbo + cura</b></span>
         <span class="chip hero">👑 Coroa 199 = <b>cresce + escudo</b></span>
         <span class="chip hero">🦢 Cisne 699 = <b>limpa todos os perigos</b></span>
-        <span class="chip hero">🌌 Galáxia 1000 = <b>festa total</b></span>
+        <span class="chip hero">🌌 Galáxia 1000 = <b>vitória instantânea +5</b></span>
         </div></div>
         <div class="col"><h4>😈 VILÕES — ela desvia!</h4><div class="row">
         <span class="chip vill">🌹 Rosa 1 = <b>espinhos na arena</b></span>
@@ -172,9 +175,9 @@
         <span class="chip vill">🐌 Câmera lenta 10 = <b>desacelera</b></span>
         <span class="chip vill">🎉 Confete 100 = <b>tempestade lenta</b></span>
         <span class="chip vill">💸 Pistola 500 = <b>chuva de 5 bombas</b></span>
-        <span class="chip vill">☄️ Chuva de estrelas 1000 = <b>meteoros</b></span>
+        <span class="chip vill">☄️ Chuva de estrelas 1000 = <b>meteoro que acerta mata +5</b></span>
         <span class="chip vill">🦁 Leão = <b>bomba gigante</b></span>
-        <span class="chip">🏆 Barra cheia = <b>heróis vencem</b> • ❤️ vida zero = <b>vilões vencem</b></span>
+        <span class="chip">🏆 Barra cheia/Galáxia = <b>heróis +5</b> • ❤️ vida zero = <b>vilões +5</b> • ⏱️ tempo = <b>heróis +3</b> • primeiro a <b>25</b></span>
         </div></div>
       </div>
     </div>
@@ -197,7 +200,7 @@
     <button data-ev="chat:oi cobra">💬 oi cobra</button>
     <button data-ev="chat:você é linda">💬 elogio</button>
     <button data-ev="chat:fruta">💬 fruta</button>
-    <button data-ev="chat:turbo">💬 turbo</button>
+    <button data-ev="chat:turbo">💬 turbo</button><button data-ev="chat:danca">💬 dança</button>
     <button data-ev="like">❤️ 25 likes</button>
     <button data-ev="gift:GG">🎮 GG 1</button><button data-ev="gift:Rosa">🌹 Rosa 1</button>
     <button data-ev="gift:Heart Me">💗 Heart Me 1</button><button data-ev="gift:Piscadinha">😉 Piscadinha 1</button>
@@ -223,7 +226,7 @@ const COLS=18, ROWS=26;
 let snake,dir,nextDir,food,golden=null,score,record=+localStorage.getItem('snakeLiveRecord')||0;
 let shield=0,turboUntil=0,energy=0,totalLikes=0,growPending=0,goldenUntil=0,partyUntil=0;
 let aliveSince=Date.now(),escapes=0,ghostUntil=0;
-let heroScore=0,villScore=0,battleEnds=Date.now()+180000,hp=100,MAX_HP=100,heroWin=0,MAX_WIN=100,winPending=false,roundId=0,heroRounds=0,villRounds=0,deadUntil=0,roundOver=false,slowUntil=0,danceUntil=0,darkUntil=0,focusUntil=0,focusSlot=null,spotLight=null,spotRing=null;
+let heroScore=0,villScore=0,battleEnds=Date.now()+180000,hp=100,MAX_HP=100,heroWin=0,MAX_WIN=100,winPending=false,roundId=0,heroRounds=0,villRounds=0,matchResetPending=false,nextLikeMilestone=100,deadUntil=0,roundOver=false,slowUntil=0,danceUntil=0,darkUntil=0,focusUntil=0,focusSlot=null,spotLight=null,spotRing=null;
 let capy=null,capyUntil=0; /* capivara heroína na arena */
 let demo=true,sound=false,waveUntil=0;
 let hazards=[],extraFruits=[]; /* perigos físicos dos vilões + frutas da chuva */
@@ -255,6 +258,8 @@ function updateHud(){
   const sec=Math.max(0,Math.ceil((battleEnds-Date.now())/1000));
   document.getElementById('aliveTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   document.getElementById('escapes').textContent=heroRounds+' x '+villRounds;
+  const hm=document.getElementById('heroMatch'),vm=document.getElementById('villMatch');
+  if(hm)hm.textContent=heroRounds;if(vm)vm.textContent=villRounds;
   const hf=document.getElementById('hpFill'),hl=document.getElementById('hpLabel');
   if(hf){hf.style.width=Math.max(0,hp)+'%';hf.style.background=hp>55?'linear-gradient(90deg,#22C55E,#A3E635)':hp>25?'linear-gradient(90deg,#F59E0B,#FACC15)':'linear-gradient(90deg,#DC2626,#FB7185)';}
   if(hl)hl.textContent=(hp>25?'❤️':'💔')+' VIDA DA COBRA '+Math.max(0,Math.round(hp))+'/'+MAX_HP+(shield?' • 🛡️ escudo x'+shield:'');
@@ -263,34 +268,47 @@ function updateHud(){
   if(wl)wl.textContent='🏆 VITÓRIA DOS HERÓIS '+Math.floor(heroWin)+'/'+MAX_WIN;}
 function healSnake(n,win=n){if(roundOver||hp<=0)return;hp=Math.min(MAX_HP,hp+n);
   heroWin=Math.min(MAX_WIN,heroWin+Math.max(0,win));updateHud();
-  if(heroWin>=MAX_WIN&&!winPending){winPending=true;setTimeout(heroVictory,650);}}
-function heroVictory(){if(roundOver||heroWin<MAX_WIN)return;roundOver=true;heroRounds++;
-  banner('🏆 HERÓIS VENCERAM! BARRA CHEIA! 🎉',true);
-  feed('🏆 VITÓRIA DOS HERÓIS — curas e frutas encheram a barra! Placar 😇 '+heroRounds+' x '+villRounds+' 😈');
-  snakeSay('A barra encheu! Os heróis venceram, obrigada por cada cura e cada fruta! 🏆🎉',2);
+  if(heroWin>=MAX_WIN&&!winPending){winPending=true;setTimeout(()=>heroVictory(5,'barra cheia'),650);}}
+function awardRoundPoints(hero,pts){if(hero)heroRounds+=pts;else villRounds+=pts;
+  const champ=heroRounds>=25?true:villRounds>=25?false:null;
+  if(champ!==null)matchResetPending=true;updateHud();return champ;}
+function celebrateMatch(hero){
+  banner(hero?'🏆 HERÓIS CAMPEÕES DA PARTIDA! 25 PONTOS! 🎉':'😈 VILÕES CAMPEÕES DA PARTIDA! 25 PONTOS! 💀',true);
+  feed((hero?'🏆':'😈')+' FIM DA PARTIDA: HERÓIS '+heroRounds+' x '+villRounds+' VILÕES — placar zera pra próxima!');
+  confettiBurst(140);audienceWave();musicMood(hero?'festa':'tensao',9000);cameraEvent('wide');}
+function heroVictory(pts=5,reason='barra cheia',force=false){if(roundOver||(!force&&heroWin<MAX_WIN))return;roundOver=true;
+  const champ=awardRoundPoints(true,pts);
+  banner('🏆 HERÓIS VENCERAM! +'+pts+' PONTOS! 🎉',true);
+  feed('🏆 VITÓRIA DOS HERÓIS ('+reason+') +'+pts+'! Partida: HERÓIS '+heroRounds+' x '+villRounds+' VILÕES');
+  snakeSay(reason==='Galáxia'?'A GALÁXIA ME DEU A VITÓRIA! Heróis, mais cinco pontos pra vocês! 🌌🏆':pts===3?'Sobrevivi até o fim! Heróis, mais três pontos! ⏱️🏆':'A barra encheu! Os heróis venceram, mais cinco pontos! 🏆🎉',2);
   giftFx('🏆');musicMood('festa',9000);confettiBurst(90);audienceWave();cameraEvent('wide');updateHud();
-  setTimeout(()=>newRound(true),4500);}
+  if(champ===true)setTimeout(()=>celebrateMatch(true),1100);
+  setTimeout(()=>newRound(true),champ===true?6800:4500);}
 function damageSnake(n,user,label){
   if(roundOver||hp<=0||n<=0)return 0;
   if(shield>0){shield--;feed('🛡️ Escudo bloqueou o dano '+label+'!');banner('🛡️ Escudo bloqueou '+label+'!');updateHud();return 0;}
   hp=Math.max(0,hp-n);flashUntil=Date.now()+450;flashColor='#FB7185';
-  feed('💔 −'+n+' de vida ('+label+') → '+Math.round(hp)+'/'+MAX_HP);
+  feed(n>=999?'☄️ METEORO ACERTOU EM CHEIO — GAME OVER!':'💔 −'+n+' de vida ('+label+') → '+Math.round(hp)+'/'+MAX_HP);
   if(hp<=25&&hp>0)snakeSay('Ai… tô fraquinha, gente. Heróis, me ajudem, por favor! 💔',2);
-  updateHud();if(hp<=0)gameOver(user);return n;}
-function gameOver(user){
-  if(roundOver)return;roundOver=true;villRounds++;deadUntil=Date.now()+6000;
+  updateHud();if(hp<=0)gameOver(user,5,n>=999?'meteoro da Chuva de estrelas acertou':'vida zerou');return n;}
+function gameOver(user,pts=5,reason='vida zerou'){
+  if(roundOver)return;roundOver=true;const champ=awardRoundPoints(false,pts);deadUntil=Date.now()+6000;
   const go=document.getElementById('gameOver');if(go){go.classList.add('show');
-    document.getElementById('goScore').textContent='😇 Heróis '+heroRounds+' x '+villRounds+' Vilões 😈 • nova rodada já já…';}
-  banner('💀 OS VILÕES VENCERAM!');feed('💀 GAME OVER — a vida zerou. Vilões vencem a rodada!');
+    document.getElementById('goScore').textContent='HERÓIS '+heroRounds+' x '+villRounds+' VILÕES • +'+pts+' pros vilões • nova rodada já já…';}
+  banner('💀 GAME OVER! VILÕES +'+pts+' PONTOS!',true);
+  feed('💀 GAME OVER ('+reason+') +'+pts+' pros vilões! Partida: HERÓIS '+heroRounds+' x '+villRounds+' VILÕES');
   snakeSay('Ai… os vilões conseguiram. Eu caí, gente… mas eu volto na próxima rodada. 💀',2);
   musicMood('tensao',6000);cameraEvent('close');updateHud();
-  setTimeout(()=>newRound(false),6000);}
+  if(champ===false)setTimeout(()=>celebrateMatch(false),1300);
+  setTimeout(()=>newRound(false),champ===false?8200:6000);}
 function newRound(heroWin){
   roundId++;roundOver=false;deadUntil=0;heroScore=0;villScore=0;battleEnds=Date.now()+180000;
+  const matchReset=matchResetPending;matchResetPending=false;
+  if(matchReset){heroRounds=0;villRounds=0;}
   const go=document.getElementById('gameOver');if(go)go.classList.remove('show');
   reset();battleAdd(true,0);
-  banner(heroWin?'🏆 HERÓIS VENCERAM! Nova rodada!':'🐍 Ela reviveu! Nova rodada, heróis x vilões!');
-  feed('🔄 Nova rodada: vida cheia e barra de vitória zerada. Placar 😇 '+heroRounds+' x '+villRounds+' 😈');
+  banner(matchReset?'⚔️ NOVA PARTIDA! Primeiro a 25 vence!':heroWin?'🏆 Nova rodada! HERÓIS '+heroRounds+' x '+villRounds+' VILÕES':'🐍 Ela reviveu! HERÓIS '+heroRounds+' x '+villRounds+' VILÕES');
+  feed('🔄 '+(matchReset?'Nova partida: placar zerado, primeiro a 25 vence!':'Nova rodada: vida cheia e barra de vitória zerada.')+' HERÓIS '+heroRounds+' x '+villRounds+' VILÕES');
   snakeSay(heroWin?'Nova rodada, heróis! Encham minha barra de novo, tá? 🏆':'Voltei! Vida cheia. Heróis, dessa vez me protejam, tá? 🐍',2);
   confettiBurst(50);audienceWave();updateHud();}
 
@@ -490,7 +508,7 @@ const glEl=document.getElementById('gl');
 let renderer=null,scene,camera,bodyMesh=null,headGroup,eyeL,eyeR,tongue,shieldRing,shieldBubble,shockRing;
 let flashUntil=0,flashColor='#ffffff',growFxUntil=0;const floatIcons=[],speedLines=[];
 let appleGroup,goldenGroup,ambientPoints;
-const burstPool=[];let camTarget=null,camPos=null;const headScreen={x:50,y:40};
+const burstPool=[];let camTarget=null,camPos=null,camLook=null;const headScreen={x:50,y:40};
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function gridToWorld(c){return{x:c.x-(COLS-1)/2,z:c.y-(ROWS-1)/2};}
 function gradColor(t){
@@ -1236,7 +1254,7 @@ function buildTerrain(){
 }
 function init3D(){
   if(typeof THREE==='undefined'){document.getElementById('webglFallback').style.display='flex';return;}
-  camTarget=new THREE.Vector3(0,0,0);camPos=new THREE.Vector3(0,12,9);_v=new THREE.Vector3();
+  camTarget=new THREE.Vector3(0,0,0);camPos=new THREE.Vector3(0,12,9);camLook=new THREE.Vector3(0,0,0);_v=new THREE.Vector3();
   try{
     renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   }catch(e){renderer=null;}
@@ -1456,11 +1474,12 @@ function render3D(alpha){
   camTarget.lerp(_v,focusing?.10:.08); /* segue a cabeça; Heart Me foca na pessoa */
   const edgeDist=Math.min(FENCE.x-Math.abs(hp.x),FENCE.z-Math.abs(hp.z));
   const wide=Math.max(0,Math.min(1,(4.5-edgeDist)/4.5));
-  const shot=directorShot(t,hp,wide,focusing);
-  camPos.lerp(shot.pos,focusing?.10:.045);camera.position.copy(camPos);
-  camera.position.x+=Math.sin(t*1.31)*.05;
-  camera.position.y+=Math.sin(t*1.73+1)*.04;
-  camera.lookAt(shot.look.x,shot.look.y,shot.look.z);
+  const shot=directorShot(t,hp,wide,focusing);safeCameraShot(shot,focusing);
+  camPos.lerp(shot.pos,focusing?.085:.04);camera.position.copy(camPos);
+  camera.position.x+=Math.sin(t*1.31)*.035;
+  camera.position.y+=Math.sin(t*1.73+1)*.03;
+  if(!camLook)camLook=shot.look.clone();
+  camLook.lerp(shot.look,focusing?.11:.055);camera.lookAt(camLook);
   if(spotRing){spotRing.visible=!!focusing;if(focusing){spotRing.position.set(focusSlot.x,.06,focusSlot.z);spotRing.rotation.z=t*2;}}
   if(spotLight){spotLight.visible=!!focusing;if(focusing){spotLight.position.set(focusSlot.x,9,focusSlot.z+2);spotLight.target.position.set(focusSlot.x,1,focusSlot.z);}}
   /* posição da cabeça na tela p/ balão pequeno acompanhar */
@@ -1593,22 +1612,29 @@ function camLabel(){showTransient();const el=document.getElementById('camLabel')
   if(b)b.textContent='🎥 Câmera: '+(camAuto?'Auto':CAM_NAMES[CAM_SHOTS[camShotIdx]]);}
 function cameraEvent(name){const i=CAM_SHOTS.indexOf(name);if(i<0||!camAuto)return;
   camShotIdx=i;camShotUntil=Date.now()+7000;camLabel();}
+function safeCameraShot(shot,focusing){
+  const p=shot.pos,l=shot.look,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  p.x=clamp(p.x,-16,16);p.z=clamp(p.z,-21,21);p.y=clamp(p.y,2.1,26);
+  if(p.y<4){p.x=clamp(p.x,-FENCE.x+.7,FENCE.x-.7);p.z=clamp(p.z,-FENCE.z+.7,FENCE.z-.7);}
+  else if(Math.abs(p.x)>FENCE.x||Math.abs(p.z)>FENCE.z)p.y=Math.max(p.y,7.8); /* acima de cerca/árvores */
+  const lx=focusing?FENCE.x+1.6:FENCE.x,lz=focusing?FENCE.z+1.6:FENCE.z;
+  l.x=clamp(l.x,-lx,lx);l.z=clamp(l.z,-lz,lz);l.y=clamp(l.y,0,2.2);return shot;}
 function directorShot(t,hp,wide,focusing){
-  if(focusing)return{pos:V3(camTarget.x+Math.sin(t*.15)*9.5,7.6,camTarget.z+Math.cos(t*.15)*9.5),
-    look:V3(camTarget.x,1.1,camTarget.z)};
+  if(focusing){const d=Math.hypot(camTarget.x,camTarget.z)||1,ix=-camTarget.x/d,iz=-camTarget.z/d;
+    return{pos:V3(camTarget.x+ix*7.6,5.9,camTarget.z+iz*7.6),look:V3(camTarget.x,1.25,camTarget.z)};}
   if(camAuto&&Date.now()>camShotUntil){camShotIdx=(camShotIdx+1)%CAM_SHOTS.length;
     camShotUntil=Date.now()+12000;camLabel();}
   const shot=CAM_SHOTS[camShotIdx],ang=Math.sin(t*.07)*.28;
   if(shot==='close'){const a=Math.atan2(dir.x,dir.y)+Math.sin(t*.25)*.7;
     return{pos:V3(hp.x-Math.sin(a)*4.4,3.1,hp.z-Math.cos(a)*4.4),look:V3(hp.x+dir.x*1.4,.8,hp.z+dir.y*1.4)};}
-  if(shot==='wide')return{pos:V3(Math.sin(t*.05)*7,21,17),look:V3(hp.x*.35,0,hp.z*.35)};
+  if(shot==='wide')return{pos:V3(Math.sin(t*.05)*7,21,17),look:V3(hp.x*.55,0,hp.z*.55)};
   if(shot==='low'){const a=t*.12;
     return{pos:V3(hp.x+Math.sin(a)*6.4,1.5,hp.z+Math.cos(a)*6.4),look:V3(hp.x,.8,hp.z)};}
-  if(shot==='top')return{pos:V3(hp.x*.55+Math.sin(t*.1)*1.5,25,hp.z*.55+2.5),look:V3(hp.x*.7,0,hp.z*.7)};
-  if(shot==='audience')return{pos:V3(hp.x*.4,3.4,FENCE.z+5.2),look:V3(hp.x,.7,hp.z)};
+  if(shot==='top')return{pos:V3(hp.x*.7+Math.sin(t*.1)*1.2,25,hp.z*.7+2.5),look:V3(hp.x,0,hp.z)};
+  if(shot==='audience')return{pos:V3(hp.x*.35,7.9,FENCE.z+4.4),look:V3(hp.x,.7,hp.z)};
   const rad=8.4+wide*3.4+Math.sin(t*.11)*.8;
   return{pos:V3(camTarget.x+Math.sin(ang)*rad,12.2+wide*3.6+Math.sin(t*.09)*.7,camTarget.z+Math.cos(ang)*rad),
-    look:V3(camTarget.x*(1-wide*.22)+Math.sin(t*.9)*.06,0,camTarget.z*(1-wide*.22)-1.2)};}
+    look:V3(camTarget.x*(1-wide*.12),0,camTarget.z*(1-wide*.12)-.55)};}
 
 
 const feedEl=document.getElementById('feed');
@@ -1729,7 +1755,7 @@ function snakeBrainReply(user,rawText){
     `Eu sou a Snake, a cobra da live, ${name}! 🐍`,
     `Me chama de Snake, ${name}. Herói me cura, vilão me machuca, acredita? ⚔️`]);
   if(has('quantos pontos','pontos','placar','score'))return pick([
-    `Tô com ${score} pontos, ${name}! E subindo 🚀`,
+    `Na partida tá HERÓIS ${heroRounds} x ${villRounds} VILÕES, ${name}! Primeiro a 25 vence ⚔️`,
     `${score} pontinhos, ${name}. GG vira fruta dourada, Capivara me cura ⭐`]);
   if(has('tamanho','quantos metros','ta grande'))return
     `Já tô com ${snake.length} de tamanho, ${name}! E não paro de crescer 🐍`;
@@ -1766,7 +1792,7 @@ const AMBIENT_LINES=[
   'Quem chegou agora, fala um oi pra mim! 🐍💜',
   'Likes enchem minha energia e ativam o turbo ⚡',
   'Duas barras aí em cima: herói enche a de vitória 🏆, vilão tenta zerar minha vida ❤️',
-  'Digita FRUTA no chat pra trocar minha comidinha de lugar 🍎',
+  'No chat: FRUTA troca a comida 🍎, TURBO acelera 🚀, DANÇA me faz dançar 💃',
   'Compartilha a live que eu ganho fruta bônus ↗️⭐',
   'Tô de olho nessa fruta… ela não escapa 🐍🍎',
   'Seguidor novo ganha boas-vindas pelo nome, hein? ➕💜'];
@@ -1818,15 +1844,9 @@ function resolveGift(data){
   const coins=+(data.coins||data.diamondCount||data.giftCoins||data.value)||(hit?hit[2]:1);
   return{label:hit?hit[1]:(data.gift||data.giftName||'Presente'),emoji:hit?hit[3]:'🎁',coins};}
 const VILLAINS=new Set(['Rosa','TikTok','Piscadinha','Rosquinha','Bola de Futebol','Chapéu e Bigode','Boné','Câmera lenta','Confete','Pistola de dinheiro','Chuva de estrelas','Leão']);
-function battleAdd(hero,pts){if(hero)heroScore+=pts;else villScore+=pts;
-  const h=document.getElementById('heroScore'),v=document.getElementById('villScore');
-  if(h)h.textContent=heroScore;if(v)v.textContent=villScore;updateHud();}
+function battleAdd(hero,pts){if(hero)heroScore+=pts;else villScore+=pts;updateHud();}
 setInterval(()=>{if(roundOver||Date.now()<battleEnds)return;
-  heroRounds++; /* sobreviveu os 3 min com vida: heróis vencem */
-  banner('😇 HERÓIS VENCERAM A RODADA! Ela sobreviveu!');
-  feed('⚔️ Rodada: ela sobreviveu com '+Math.round(hp)+' de vida. Heróis vencem!');
-  giftFx('😇');musicMood('festa',8000);confettiBurst(70);audienceWave();cameraEvent('wide');
-  newRound(true);},1000);
+  heroVictory(3,'sobreviveu os 3 minutos com '+Math.round(hp)+' de vida',true);},1000);
 function focusViewer(user,heart){
   const v=typeof viewers!=='undefined'?viewers.find(x=>x.user===user):null;
   if(v){focusSlot=v.slot;focusUntil=Date.now()+3800;v.cheer=2.5;v.cheerAt=Date.now();v.until=Date.now()+30000;
@@ -1841,7 +1861,7 @@ function applyGift(user,data){
   const{label,emoji,coins}=resolveGift(data),now=Date.now(),rid=roundId;
   const art=GIFT_FEM.has(label)?'pela':'pelo',de=deNome(user);
   const hero=!VILLAINS.has(label);
-  let efeito,fala,pts=Math.max(5,Math.round(Math.log10(coins+1)*40));
+  let efeito,fala,instantHero=false,instantVillain=false,pts=Math.max(5,Math.round(Math.log10(coins+1)*40));
   const fruitRain=n=>{for(let i=0;i<n;i++){const c=freeCell();if(c)extraFruits.push({...c,born:Date.now()+i*140});}};
   if(label==='Heart Me'){efeito='FESTA + câmera em você';pts=30;
     fala=`HEART ME ${de}! Olha você na câmera, obrigada pelo carinho 💗🎉`;focusViewer(user,true);}
@@ -1919,21 +1939,21 @@ function applyGift(user,data){
     efeito='limpou '+cleared+' perigo(s) da arena + cura (herói)';
     fala=`O Cisne ${de} limpou todos os perigos da arena! Obrigada 🦢✨`;}
   else if(label==='Galáxia'){partyUntil=now+18000;turboUntil=now+8000;growPending+=10;shield++;golden=freeCell();score+=200;
-    efeito='FESTA TOTAL: fruta dourada, +10, escudo e cura (herói)';
+    instantHero=true;winPending=true;efeito='VITÓRIA INSTANTÂNEA DOS HERÓIS +5 (Galáxia)';
     fala=`Obrigada pela Galáxia, ${prettyName(user)}! Festa total, cresci +10 🌌🎉`;
     for(let i=0;i<5;i++)setTimeout(()=>giftFx(pick(['🎆','✨','🌌'])),i*280);}
   else if(label==='Chuva de estrelas'){darkUntil=now+6000;pts=180;
     for(let i=0;i<7;i++)setTimeout(()=>{if(rid===roundId&&!roundOver)
-      spawnHazard('meteor',user,'meteoro da Chuva de estrelas',{radius:1.7,dmg:9,fuse:2600});},i*420);
+      spawnHazard('meteor',user,'meteoro da Chuva de estrelas',{radius:1.7,dmg:999,fuse:2600});},i*420);
     banner('☄️ CHUVA DE ESTRELAS! METEOROS CAINDO!',true);beep(120,.7,'sawtooth');
-    efeito='7 meteoros caindo na arena — desvia, Snake! (vilão)';
+    efeito='7 meteoros caindo — se um acertar, GAME OVER e vilões +5! (vilão)';
     fala=`CHUVA DE ESTRELAS ${de}! Meteoros caindo, gente… heróis, escudo ou Cisne, por favor! ☄️😱`;
     for(let i=0;i<7;i++)setTimeout(()=>giftFx('☄️'),i*320);}
   else if(label==='Leão'){ /* vilão máximo: bomba gigante física */
     darkUntil=now+5000;partyUntil=now+15000;pts=300;
     spawnHazard('bomb',user,'bomba gigante do Leão',{radius:3.4,dmg:40,fuse:3500});
     banner('🦁 O LEÃO RUGIU! BOMBA GIGANTE NA ARENA!',true);beep(90,.8,'sawtooth');
-    efeito='VILÃO MÁXIMO: rugido + bomba gigante, explode em 3,5s';
+    instantVillain=true;efeito='VILÃO MÁXIMO 1000+: GAME OVER instantâneo, vilões +5';
     fala=`O LEÃO ${de} RUGIU E JOGOU UMA BOMBA GIGANTE! Corre, Snake… sou eu! Heróis, escudo, por favor! 🦁💣`;
     for(let i=0;i<5;i++)setTimeout(()=>giftFx(pick(['🦁','💥','☁️','🌵'])),i*350);}
   else if(coins>=1000){partyUntil=now+18000;turboUntil=now+8000;growPending+=10;shield++;golden=freeCell();score+=200;
@@ -1964,7 +1984,9 @@ function applyGift(user,data){
   if(!hero&&coins>=100)confettiBurst(22);
   banner(emoji+' @'+user+' mandou '+label.toUpperCase()+' ('+coins+'🪙) '+(hero?'😇':'😈')+': '+efeito+'!');
   feed(emoji+' @'+user+' → '+label+' '+coins+'🪙 '+(hero?'😇 Herói':'😈 Vilão')+': '+efeito);
-  beep(hero?990:520,.25);updateHud();snakeSay(fala,2);}
+  beep(hero?990:520,.25);updateHud();snakeSay(fala,2);
+  if(instantHero&&!roundOver){heroWin=MAX_WIN;updateHud();setTimeout(()=>heroVictory(5,'Galáxia',true),950);}
+  if(instantVillain&&!roundOver)setTimeout(()=>{if(!roundOver){hp=0;updateHud();gameOver(user,5,label+' 1000+');}},1600);}
 
 const DIR_WORDS=new Set(['cima','baixo','esquerda','direita','up','down','left','right']);
 const LiveEvents={
@@ -1984,11 +2006,20 @@ const LiveEvents={
         if(canReply){lastReplyByUser.set(user,now);snakeSay(snakeBrainReply(user,'fruta'),1);}}
       else if(cmd==='turbo'){turboUntil=Date.now()+4000;addPoints(user,5);feed('🚀 @'+user+' ativou o TURBO');banner('@'+user+' ativou TURBO! 🚀');beep(880,.15);
         if(canReply){lastReplyByUser.set(user,now);snakeSay(snakeBrainReply(user,'turbo'),1);}}
+      else if(cmd==='danca'||cmd==='dance'){danceUntil=now+3200;slowUntil=now+3200;addPoints(user,5);healSnake(2,1);
+        feed('💃 @'+user+' pediu DANÇA');banner('@'+user+' pediu DANÇA! 💃🐍');beep(820,.15);confettiBurst(24);audienceWave();
+        if(canReply){lastReplyByUser.set(user,now);snakeSay(`Tá bom, ${prettyName(user)}! Dançando pra vocês 💃🐍`,1);}}
       else if(raw&&canReply){lastReplyByUser.set(user,now);addPoints(user,2);
         feed('💬 @'+user+': '+raw.slice(0,60));
         snakeSay(snakeBrainReply(user,raw),1);}}
     else if(type==='like'){
       const n=data.count||1;totalLikes+=n;energy+=n*0.6;addPoints(user,Math.max(1,Math.round(n/10)));
+      while(totalLikes>=nextLikeMilestone){const mile=nextLikeMilestone;nextLikeMilestone+=100;
+        healSnake(5,3);golden=golden||freeCell();addPoints(user,20);
+        banner('❤️ '+mile+' LIKES! Fruta dourada + cura! 🎉',true);
+        feed('❤️ Marco de '+mile+' likes: +5 de vida, +3 na barra e fruta dourada!');
+        confettiBurst(44);audienceWave();beep(1180,.25);
+        snakeSay(mile+' likes, gente! Obrigada! Ganhei cura e fruta dourada ❤️⭐',2);}
       if(energy>=100){healSnake(10,5);energy=0;turboUntil=Date.now()+6000;banner('⚡ ENERGIA CHEIA! TURBO DA GALERA!');feed('⚡ Likes encheram a energia: TURBO!');beep(1040,.25);
         snakeSay('Energia cheia, galera! TURBOOO ⚡🚀',2);musicMood('festa',8000);confettiBurst(40);audienceWave();cameraEvent('low');}
       else if(n>=25&&Date.now()-lastLikeThanksAt>25000){lastLikeThanksAt=Date.now();
@@ -2117,7 +2148,7 @@ connectBridge();
 init3D();reset();prevSnake=snake.map(c=>({...c}));requestAnimationFrame(tick);seedDemoAudience();demoLoop();setInterval(updateHud,1000);
 ambientLoop();
 setTimeout(()=>snakeSay('Oi, gente! Eu sou a Snake. Heróis enchem minha barra de vitória, vilões tentam zerar minha vida. De que lado você tá? 🐍🏆',2),1200);
-feed('⚔️ HERÓIS x VILÕES: barra de vitória cheia = heróis vencem; vida zero = vilões vencem!');
+feed('⚔️ HERÓIS x VILÕES: Galáxia/barra cheia = heróis +5; vida zero/Chuva que acerta = vilões +5; tempo = heróis +3. Primeiro a 25 vence a partida!');
 setTimeout(()=>banner('⚔️ Heróis curam, vilões machucam! Protejam a Snake!'),600);
 </script>
 </body>
